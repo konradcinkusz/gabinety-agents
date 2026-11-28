@@ -130,8 +130,3 @@ public sealed record GithubLinkBody(string GithubLogin);
 
 public sealed record GithubChallengeDto(string Code);
 
-/// <summary><c>GET /api/v1/me/payments/account</c>: <c>State</c> is <c>none | pending | ready</c>. A provider with no connected accounts (the mock) answers 404.</summary>
-public sealed record PaymentAccountDto(string Provider, string State);
-
-/// <summary><c>POST /api/v1/me/payments/account/onboarding</c>: <c>OnboardingUrl</c> is single use and short lived; it is never stored or logged.</summary>
-public sealed record PaymentOnboardingDto(string Provider, string State, string? OnboardingUrl);

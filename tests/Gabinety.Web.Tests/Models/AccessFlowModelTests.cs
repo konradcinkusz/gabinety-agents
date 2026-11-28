@@ -43,7 +43,7 @@ public class AccessFlowModelTests
 
     [Theory]
     [InlineData(409, "slot_taken", true)] [InlineData(422, "slot_unavailable", true)] [InlineData(422, "offering_inactive", true)] [InlineData(422, "own_offering", true)]
-    [InlineData(422, "practitioner_not_bookable", true)] [InlineData(422, "practitioner_payments_not_ready", true)]
+    [InlineData(422, "practitioner_not_bookable", true)]
     [InlineData(429, "rate_limited", false)] [InlineData(0, "unavailable", false)] [InlineData(503, "dependency_unavailable", false)] [InlineData(400, "validation_failed", false)]
     public void Failures_of_the_create_call_get_polish_text_and_say_whether_to_offer_the_profile(int status, string code, bool profile)
     {
@@ -51,14 +51,6 @@ public class AccessFlowModelTests
         Assert.Equal(profile, f.OffersProfile);
         Assert.NotEmpty(f.Text);
         Assert.DoesNotContain("_", f.Text); // never a code
-    }
-
-    [Fact]
-    public void The_new_payments_not_ready_code_has_its_own_message()
-    {
-        Assert.Equal(BookFlowText.Errors.PaymentsNotReady, BookFailure.Of(new ApiFailure(422, "practitioner_payments_not_ready")).Text);
-        Assert.NotEqual(BookFlowText.Errors.Generic, BookFlowText.Errors.PaymentsNotReady);
-        Assert.NotEqual(BookFlowText.Errors.NotBookable, BookFlowText.Errors.PaymentsNotReady);
     }
 
     // ---- idempotency
@@ -184,10 +176,10 @@ public class AccessFlowModelTests
     public void A_refund_outside_zero_to_the_price_is_not_believed_and_the_general_rule_stays(long refund) => Assert.Null(CancelOutcome.From(Outcome("partial", refund), Price));
 
     [Fact]
-    public void A_agent_is_told_the_client_is_refunded_and_that_they_are_not_paid()
+    public void A_agent_is_told_the_client_is_refunded()
     {
         var o = CancelOutcome.From(Outcome("full_refund", 18000), Price);
-        Assert.Equal("Klient dostanie zwrot 180,00\u00a0zł, a Ty nie otrzymasz wypłaty za ten pakiet.", CancelOutcome.Sentence(o, "practitioner"));
+        Assert.Equal("Klient dostanie zwrot 180,00\u00a0zł.", CancelOutcome.Sentence(o, "practitioner"));
     }
 
     // ---- failures of the client area

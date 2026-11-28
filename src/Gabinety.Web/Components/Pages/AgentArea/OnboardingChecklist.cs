@@ -66,5 +66,5 @@ public static class OnboardingChecklist
 /// <summary>The routes of the area, in one place.</summary>
 public static class AgentPaths
 {
-    public const string Home = "/panel-agenta", Profile = "/panel-agenta/profil", Offers = "/panel-agenta/oferty", Payments = "/panel-agenta/platnosci";
+    public const string Home = "/panel-agenta", Profile = "/panel-agenta/profil", Offers = "/panel-agenta/oferty";
 }

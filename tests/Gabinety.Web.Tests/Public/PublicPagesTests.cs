@@ -270,19 +270,13 @@ public class StaticPagesTests
     }
 
     [Fact]
-    public async Task Pricing_shows_the_rate_and_the_example_split_and_the_rate_is_configuration()
+    public async Task Pricing_states_that_the_client_pays_the_package_price_and_shows_no_commission()
     {
         await using var web = PublicSupport.Host();
         var page = await web.NewBrowser().GetAsync("/cennik");
-        Assert.Contains("Prowizja platformy to 15% ceny", page.Text);
-        var cells = page.All("section[aria-labelledby=pricing-example] tbody td").Select(c => c.TextContent.Replace(' ', ' '));
-        Assert.Equal(["120,00 zł", "18,00 zł", "102,00 zł"], page.All("section[aria-labelledby=pricing-example-2] tbody td").Select(c => c.TextContent.Replace('\u00A0', ' ')));  // 15% of 12 000 gr = 1 800 gr
-        Assert.Equal(["250,00 zł", "37,50 zł", "212,50 zł"], cells);
-        await using var ten = PublicSupport.Host(); ten.With("Billing:FirstConsultationFeeBps", "1000");
-        var other = await ten.NewBrowser().GetAsync("/cennik");
-        Assert.Contains("Prowizja platformy to 10% ceny", other.Text);
-        Assert.Equal(["250,00 zł", "25,00 zł", "225,00 zł"], other.All("section[aria-labelledby=pricing-example] tbody td").Select(c => c.TextContent.Replace(' ', ' ')));
-        Assert.Equal(["120,00 zł", "12,00 zł", "108,00 zł"], other.All("section[aria-labelledby=pricing-example-2] tbody td").Select(c => c.TextContent.Replace('\u00A0', ' ')));
+        Assert.Contains("Klient płaci cenę pakietu agenta, bez dodatkowych opłat.", page.Text);
+        Assert.DoesNotContain("Prowizja", page.Text);
+        Assert.DoesNotContain("Dla dostawcy", page.Text);
     }
 
     [Fact]

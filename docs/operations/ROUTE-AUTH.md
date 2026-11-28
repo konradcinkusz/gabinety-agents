@@ -181,8 +181,6 @@ The middleware is UX, the services are the boundary: a signed-in page still call
 | Web | PAGE | `/panel-agenta/nowy` | Authenticated | all | adds one more agent to the signed-in provider account (E-04; 422 `too_many_agents` shown as text) |
 | Web | PAGE | `/panel-agenta/profil` | Authenticated | all | practitioner profile form |
 | Web | PAGE | `/panel-agenta/oferty` | Authenticated | all | offers: list, confirmation before disabling, re-enable, form |
-| Web | PAGE | `/panel-agenta/platnosci` | Authenticated | all | payments account status and onboarding link (PAYMENTS-GO-LIVE) |
-| Web | PAGE | `/practitioner/payments` | Authenticated | all | the return and refresh address Booking gives Stripe; forwards to `/panel-agenta/platnosci` |
 | Web | PAGE | `/not-found` | Anonymous | all | status code re-execution target |
 | Web | PAGE | `/Error` | Anonymous | all | exception handler target |
 | Web | ANY | `/_blazor` | Anonymous | all | circuit websocket: refused first by the origin guard for a foreign page |

@@ -63,7 +63,7 @@ public class AdminLedgerTests
     public async Task With_no_period_the_page_shows_this_month_so_far_the_download_and_the_first_entries_as_a_table()
     {
         await using var host = await AdminHost.StartAsync();
-        host.Web.Access.Respond = _ => CsvOf(Header + Row("ClientCharge", 18000, 1) + Row("Refund", 10000, 2) + Row("PractitionerPayout", 6000, 3));
+        host.Web.Access.Respond = _ => CsvOf(Header + Row("ClientCharge", 18000, 1) + Row("Refund", 10000, 2) + Row("Refund", 6000, 3));
         var page = await host.Browser.GetAsync("/admin/ksiega");
 
         Assert.Equal(HttpStatusCode.OK, page.Status);
@@ -77,7 +77,7 @@ public class AdminLedgerTests
         Assert.Equal($"/admin/ksiega/csv?from={today:yyyy-MM}-01&to={today:yyyy-MM-dd}", download.GetAttribute("href"));
         Assert.True(download.HasAttribute("download"));
         Assert.Equal(["Data", "Rodzaj", "Dostęp", "Kwota"], page.All("table thead th[scope=col]").Select(t => t.TextContent));
-        Assert.Equal(["Płatność klienta", "Zwrot dla klienta", "Wypłata dla dostawcy"], page.All("tbody tr").Select(r => r.QuerySelectorAll("td")[1].TextContent));
+        Assert.Equal(["Płatność klienta", "Zwrot dla klienta", "Zwrot dla klienta"], page.All("tbody tr").Select(r => r.QuerySelectorAll("td")[1].TextContent));
         Assert.Equal(["180,00 zł", "100,00 zł", "60,00 zł"], page.All("tbody tr").Select(r => r.QuerySelectorAll("td")[3].TextContent.Replace(' ', ' ')));
         Assert.Equal("Wpisów w okresie: 3.", page.One(".muted")!.TextContent);
         Assert.Equal("region", page.One(".table-wrap")!.GetAttribute("role"));

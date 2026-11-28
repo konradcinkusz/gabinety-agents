@@ -129,7 +129,7 @@ public class ProfileHostTests
     {
         await using var anonymous = new WebFactory();
         var visitor = anonymous.NewBrowser();
-        foreach (var path in new[] { "/panel-agenta/profil", "/panel-agenta/oferty", "/panel-agenta/platnosci", "/practitioner/payments" })
+        foreach (var path in new[] { "/panel-agenta/profil", "/panel-agenta/oferty" })
         {
             var page = await visitor.GetAsync(path);
             Assert.Equal(HttpStatusCode.Found, page.Status);
@@ -150,7 +150,7 @@ public class ProfileHostTests
         var page = await browser.GetAsync("/panel-agenta/profil");
         var nav = page.One("nav.tabs")!;
         Assert.Equal("Sekcje panelu dostawcy", nav.GetAttribute("aria-label"));
-        Assert.Equal(["Start", "Profil", "Pakiety", "Płatności"], nav.QuerySelectorAll("a").Select(a => a.TextContent));
+        Assert.Equal(["Start", "Profil", "Pakiety"], nav.QuerySelectorAll("a").Select(a => a.TextContent));
         Assert.Equal(["Profil"], nav.QuerySelectorAll("a[aria-current=page]").Select(a => a.TextContent));
         Assert.Equal("noindex,nofollow", page.One("meta[name=robots]")!.GetAttribute("content"));
         var start = await browser.GetAsync("/panel-agenta");

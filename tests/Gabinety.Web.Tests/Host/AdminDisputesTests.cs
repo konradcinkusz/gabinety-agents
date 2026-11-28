@@ -73,7 +73,7 @@ public class AdminDisputesTests
         await using var _h = host;
         var page = await host.Browser.GetAsync($"{Open}&rozstrzygnij={AccessId}");
         var card = Assert.Single(page.All("main ul[aria-label] > li"));
-        Assert.Equal(["Wypłać dostawcy", "Zwróć klientowi całość", "Zwróć klientowi część"], card.QuerySelectorAll("input[type=radio]").Select(r => Page.Squash(r.ParentElement!.QuerySelector("span")!.ChildNodes[0].TextContent)));
+        Assert.Equal(["Zamknij bez zwrotu", "Zwróć klientowi całość", "Zwróć klientowi część"], card.QuerySelectorAll("input[type=radio]").Select(r => Page.Squash(r.ParentElement!.QuerySelector("span")!.ChildNodes[0].TextContent)));
         Assert.Equal("Kwota zwrotu w zł", card.QuerySelector("label[for^=amount]")!.TextContent);
         Assert.StartsWith("Notatka", card.QuerySelector("label[for^=note]")!.TextContent);
         Assert.Contains("Od 0,01 zł do 180,00", Page.Squash(card.QuerySelector(".field__hint")!.TextContent).Replace(' ', ' ') + Page.Squash(card.TextContent).Replace(' ', ' ')); // the maximum is the field's hint

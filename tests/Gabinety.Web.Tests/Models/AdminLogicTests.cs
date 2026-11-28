@@ -99,11 +99,11 @@ public class AdminLogicTests
     public void The_confirm_step_words_the_money_for_each_outcome()
     {
         Assert.Contains("180,00", Form("refund_full").Consequence());
-        Assert.Contains("Dostawca nie otrzyma nic", Form("refund_full").Consequence());
         Assert.Contains("nie dostanie zwrotu", Form("release").Consequence());
+        Assert.Contains("zostanie zamknięta", Form("release").Consequence());
         var partial = Form("refund_partial", "100,00").Consequence();
         Assert.Contains("100,00", partial);
-        Assert.Contains("80,00", partial); // the rest the practitioner keeps (before the fee)
+        Assert.Contains("80,00", partial); // the rest stays paid
         Assert.DoesNotContain("180", Form("refund_partial", "100,00", price: null).Consequence()); // no price: no figure for the rest
         Assert.Contains("100,00", Form("refund_partial", "100,00", price: null).Consequence());
     }

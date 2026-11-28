@@ -16,7 +16,7 @@ public class StaticPageStructureTests
         var page = await web.NewBrowser().GetAsync("/jak-to-dziala");
         Assert.Single(page.All("h1"));
         Assert.Equal(2, page.All("ol.steps").Count); // client and practitioner: numbered, not run-on lines
-        Assert.Equal(8, page.All("ol.steps > li.step").Count); // 5 client steps and 3 practitioner steps
+        Assert.Equal(7, page.All("ol.steps > li.step").Count); // 5 client steps and 2 practitioner steps
         Assert.All(page.All("ol.steps > li.step"), li => Assert.False(string.IsNullOrWhiteSpace(li.TextContent)));
         Assert.Equal(3, page.All("section.card").Count); // one card per section: client, payments, practitioner
         var cta = page.One("section[aria-labelledby=how-cta] a.btn.btn--primary")!;
@@ -36,13 +36,12 @@ public class StaticPageStructureTests
     }
 
     [Fact]
-    public async Task The_pricing_page_links_to_the_list_and_its_second_example_uses_the_same_rate()
+    public async Task The_pricing_page_states_the_rules_and_links_to_the_list()
     {
         await using var web = PublicSupport.Host();
         var page = await web.NewBrowser().GetAsync("/cennik");
         Assert.Single(page.All("h1"));
-        Assert.Equal(2, page.All("table.table--cards").Count);
-        Assert.Equal("Podział ceny pakietu 120,00 zł", page.TextOf("section[aria-labelledby=pricing-example-2] caption").Replace(' ', ' '));
+        Assert.Empty(page.All("table")); // E-03: no commission and no split to show
         Assert.Equal("/agenci", page.One(".prose a[href='/agenci']")!.GetAttribute("href"));
     }
 

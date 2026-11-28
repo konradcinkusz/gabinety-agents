@@ -43,8 +43,6 @@ public static class BookFlowText
         public const string RateLimited = "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.";
         public const string SlotTaken = "Nie udało się zarezerwować pakietu. Spróbuj ponownie.";
         public const string Inactive = "Ten pakiet nie jest już dostępny.", Own = "Nie możesz wykupić własnego pakietu.", NotBookable = "Ten agent nie sprzedaje teraz pakietów.";
-        /// <summary>422 <c>practitioner_payments_not_ready</c> (ADR 0011): the provider has no connected payment account that can receive money yet.</summary>
-        public const string PaymentsNotReady = "Dostawca tego agenta nie może jeszcze przyjmować płatności, więc nie można wykupić tego pakietu. Spróbuj z innym agentem albo wróć za jakiś czas.";
         public const string Generic = "Nie udało się wykupić dostępu. Sprawdź dane i spróbuj ponownie.";
         public const string BadTarget = "Nie udało się przejść do płatności. Spróbuj ponownie: nie zostaniesz obciążony dwa razy.";
     }

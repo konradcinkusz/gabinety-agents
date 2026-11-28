@@ -254,7 +254,7 @@ public class AccessDetailTests
 
     [Theory]
     [InlineData("cancelled", "Zrezygnowano z pakietu.")]
-    [InlineData("disputed", "Reklamacja została zgłoszona. Wypłata dla dostawcy jest wstrzymana do rozstrzygnięcia.")]
+    [InlineData("disputed", "Reklamacja została zgłoszona. Rozstrzygnie ją administrator.")]
     [InlineData("task", "Zadanie zostało zlecone. Wynik pojawi się poniżej.")]
     public async Task The_result_of_an_action_is_a_status_message_chosen_by_a_fixed_key_J5_J6(string key, string text)
     {

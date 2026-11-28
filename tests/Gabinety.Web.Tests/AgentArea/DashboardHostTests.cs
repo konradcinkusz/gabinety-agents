@@ -182,7 +182,7 @@ public class DashboardHostTests
     [Fact]
     public async Task An_approved_dashboard_has_one_public_callout_with_the_profile_link_and_a_hidden_copy_button_and_no_cards_or_checklist()
     {
-        var (web, browser, _) = await AgentBrowsers.SignedIn(w => { w.HaveProfile("Approved"); w.CompleteProfile(); w.PaymentState = "pending"; });
+        var (web, browser, _) = await AgentBrowsers.SignedIn(w => { w.HaveProfile("Approved"); w.CompleteProfile(); });
         await using var _ = web;
         var page = await browser.GetAsync("/panel-agenta");
         var callout = page.One("[data-testid=public-profile]")!;
@@ -197,8 +197,7 @@ public class DashboardHostTests
         Assert.Null(page.One("[data-item]")); // an approved profile has no submit checklist any more
         Assert.Equal(0, page.All(".badge").Count(b => b.TextContent == "Gotowe"));
         Assert.Equal(1, page.ExactText("Zatwierdzony")); // J2: the panel agrees
-        var next = page.One("[data-testid=next-step]")!; // the one open step (payments) is still named, with its link
-        Assert.Equal("/panel-agenta/platnosci", next.QuerySelector("a")!.GetAttribute("href"));
+        Assert.Null(page.One("[data-testid=next-step]")); // verification and a package are done: nothing is left to do
     }
 
     [Fact]
@@ -309,30 +308,13 @@ public class DashboardHostTests
         Assert.Equal(1, page.ExactText("Czeka na weryfikację"));
     }
 
-    [Theory]
-    [InlineData("none", true)] [InlineData("pending", true)] [InlineData("ready", false)] [InlineData(null, false)]
-    public async Task The_payments_banner_shows_only_when_a_real_provider_is_on_and_the_account_is_not_ready(string? state, bool banner)
-    {
-        var (web, browser, _) = await AgentBrowsers.SignedIn(w => { w.HaveProfile("Approved"); w.CompleteProfile(); w.PaymentState = state; });
-        await using var _ = web;
-        var page = await browser.GetAsync("/panel-agenta");
-        Assert.Equal(banner, page.One("[data-testid=payments-banner]") is not null);
-        if (banner)
-        {
-            Assert.Contains("Bez gotowego konta płatności nie możesz sprzedawać pakietów", page.TextOf("[data-testid=payments-banner]"));
-            Assert.Equal("/panel-agenta/platnosci", page.One("[data-testid=payments-banner] a")!.GetAttribute("href"));
-        }
-    }
-
     [Fact]
-    public async Task When_access_is_down_the_dashboard_still_renders_and_shows_no_false_banner()
+    public async Task When_access_is_down_the_dashboard_still_renders_and_renders()
     {
         var (web, browser, _) = await AgentBrowsers.SignedIn(w => { w.HaveProfile("Approved"); w.CompleteProfile(); w.AccessDown = true; });
         await using var _ = web;
         var page = await browser.GetAsync("/panel-agenta");
         Assert.Equal(HttpStatusCode.OK, page.Status);
-        Assert.Null(page.One("[data-testid=payments-banner]"));
-        Assert.DoesNotContain(AgentPaths.Payments, page.One("[data-testid=next-step]")?.InnerHtml ?? ""); // unreadable payments are never offered as the next step
         Assert.NotNull(page.One("[data-testid=recent-failed]"));
     }
 
