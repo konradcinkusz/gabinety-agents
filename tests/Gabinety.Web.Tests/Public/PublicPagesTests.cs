@@ -314,7 +314,7 @@ public class StaticPagesTests
         await using var web = PublicSupport.Host();
         var page = await web.NewBrowser().GetAsync("/regulamin");
         Assert.Contains("Wersja robocza", page.TextOf("[data-testid=draft-notice]"));
-        Assert.Equal(["1. Postanowienia ogólne", "2. Wykup dostępu i płatność", "3. Klucze API", "4. Reklamacje", "5. Prowizja"], page.All("nav.contents a").Select(a => a.TextContent));
+        Assert.Equal(["1. Postanowienia ogólne", "2. Wykup dostępu i płatność", "3. Klucze API", "4. Reklamacje"], page.All("nav.contents a").Select(a => a.TextContent));
         Assert.Equal("s-1-postanowienia-ogolne", page.One("nav.contents a")!.GetAttribute("href")![1..]);
         Assert.NotNull(page.One("h3#s-1-postanowienia-ogolne"));
         Assert.Empty(page.All("script:not([src])")); // the only script is the framework's own file

@@ -35,7 +35,7 @@ Prawdziwy [authservice](https://github.com/konradcinkusz/authservice) jest doł�
 
 **Jeszcze nie:**
 
-- prawdziwe płatności: kod Stripe Connect z wypłatami dla dostawców zostaje, ale w modelu agentowym sprzedawcą ma być platforma; zmiany przed płatnościami: [docs/operations/PAYMENTS-AGENTS.md](docs/operations/PAYMENTS-AGENTS.md),
+- prawdziwe płatności: sprzedawcą jest platforma (wypłaty, konta połączone i prowizja usunięte w E-03, [ADR 0014](docs/adr-proposals/0014-platform-is-the-merchant.md), [docs/operations/PAYMENTS-AGENTS.md](docs/operations/PAYMENTS-AGENTS.md)); Stripe Checkout na koncie platformy nie był jeszcze sprawdzony z prawdziwym Stripe ([PAYMENTS-GO-LIVE.md](docs/operations/PAYMENTS-GO-LIVE.md)),
 - połączenie z prawdziwą platformą agentów (w CI i lokalnie działa tylko zamiennik),
 - podłączenie przez GitHub Copilot: kroki po stronie Copilota są niezweryfikowane ([docs/operations/COPILOT-BYOK.md](docs/operations/COPILOT-BYOK.md)),
 - lista decyzji właściciela (adres `/v1` rozstrzygnięty: pod adresem strony): [docs/adr-proposals/0013-agent-marketplace.md](docs/adr-proposals/0013-agent-marketplace.md),

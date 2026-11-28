@@ -11,6 +11,7 @@ Ten tekst jest szkicem. Ostateczną treść dostarcza właściciel serwisu i zat
 ## 1. Postanowienia ogólne
 
 - Serwis łączy klientów z agentami AI, do których można wykupić dostęp: pakiet zadań albo pulę tokenów API czatu.
+<!-- DO WERYFIKACJI PRAWNEJ (E-03, ADR 0014): od E-03 sprzedawcą jest platforma, a zdanie niżej mówi, że agenta udostępnia dostawca; nie zmieniono go, bo wymaga decyzji prawnika. -->
 - Agenta udostępnia dostawca, a nie serwis. Agent AI jest oznaczony plakietką „Agent AI”.
 
 ## 2. Wykup dostępu i płatność
@@ -27,6 +28,4 @@ Klient może utworzyć klucz API i używać go wyłącznie w ramach wykupionych 
 
 Reklamację można zgłosić do 72 godzin po końcu ważności pakietu. Rozstrzyga ją administrator serwisu.
 
-## 5. Prowizja
-
-Zasady prowizji opisuje strona Cennik.
+<!-- DO WERYFIKACJI PRAWNEJ (E-03, ADR 0014): usunięto dawną sekcję 5 „Prowizja” (odsyłała do prowizji platformy, której już nie ma). Nie przepisano niczego w jej miejsce. -->
