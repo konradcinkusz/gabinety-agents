@@ -23,9 +23,8 @@ public static class NotificationTemplates
         NotificationKind.Reminder1h => new("Przypomnienie: konsultacja za godzinę", "Przypominamy, że Twoja konsultacja zaczyna się za godzinę.", "Szczegóły rezerwacji", Access),
         NotificationKind.Cancelled => new("Rezerwacja została anulowana", "Rezerwacja została anulowana.", "Szczegóły rezerwacji", Access),
         NotificationKind.ReviewRequest => new("Jak minęła konsultacja? Wystaw opinię", "Dziękujemy za skorzystanie z platformy. Podziel się opinią o konsultacji.", "Wystaw opinię", "/moje/opinie/{0}"),
-        NotificationKind.DisputeOpened => new("Zgłoszono spór dotyczący rezerwacji", "Do rezerwacji zgłoszono spór. Wypłata jest wstrzymana do jego rozstrzygnięcia.", "Szczegóły rezerwacji", Access),
+        NotificationKind.DisputeOpened => new("Zgłoszono spór dotyczący rezerwacji", "Do rezerwacji zgłoszono spór.", "Szczegóły rezerwacji", Access),
         NotificationKind.DisputeResolved => new("Spór dotyczący rezerwacji został rozstrzygnięty", "Spór dotyczący rezerwacji został rozstrzygnięty.", "Szczegóły rezerwacji", Access),
-        NotificationKind.PayoutSent => new("Wypłata została wysłana", "Wypłata za konsultację została wysłana.", "Szczegóły rezerwacji", Access),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "no template for this kind"),
     };
 

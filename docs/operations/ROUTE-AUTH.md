@@ -69,8 +69,6 @@ Columns: **Policy** = what the code declares (checked by the test): `Anonymous`,
 | Booking | GET | `/openapi/v1.json` | Anonymous | fake | F-07: served only in the fake profile |
 | Booking | POST | `/webhooks/payments/{provider}` | Anonymous | all | guarded by the provider signature |
 | Booking | POST | `/api/v1/payments/simulate` | Authenticated | fake | Mock provider only, and only the booking's client (F-01, T-10.08); not mapped when deployed |
-| Booking | GET | `/api/v1/me/payments/account` | Authenticated | all | practitioner only; 404 when the provider has no connected accounts (Mock); T-09.05 |
-| Booking | POST | `/api/v1/me/payments/account/onboarding` | Authenticated | all | practitioner only; creates the connected account and returns a single-use onboarding link; T-09.05 |
 | Booking | POST | `/api/v1/me/api-keys` | Authenticated | all | B-01: creates a key, the plain key is in this answer only; at most 5 active |
 | Booking | GET | `/api/v1/me/api-keys` | Authenticated | all | B-01: own active keys, never the key itself |
 | Booking | DELETE | `/api/v1/me/api-keys/{id}` | Authenticated | all | B-01: revokes an own key, 404 for another user's |

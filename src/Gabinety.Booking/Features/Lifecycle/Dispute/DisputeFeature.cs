@@ -38,13 +38,6 @@ public sealed class DisputeFeature : IServiceFeature
     public static bool InWindow(AccessEntity b, string kind, DateTimeOffset now) =>
         b.Status is Gabinety.Billing.AccessStatus.Confirmed or Gabinety.Billing.AccessStatus.Completed && now < b.EndUtc + WindowAfterEnd;
 
-    /// <summary>
-    /// A disputed booking was money-complete: completion had set <c>fee_minor</c>, <c>payout_minor</c>, <c>payout_due_at</c> and claimed the pair's <c>PlatformFee</c> row. Nothing was paid out
-    /// (the payout is due after the dispute window), so the money decision is taken again at the resolution: the amounts are cleared and the unpaid fee row is removed, which frees the pair for
-    /// the booking that really earns the fee (the one deliberate delete of a ledger row, in this transaction only, never after a payout).
-    /// </summary>
-    static void ReopenMoney(AccessTransitionContext c) => Gabinety.Booking.Features.Payouts.MoneyReopening.Reopen(c); // shared with PackageReopening (ADR-0013)
-
     static async Task<IResult> DisputeAsync(Guid id, DisputeRequest? body, ClaimsPrincipal user, AccessDbContext db, AccessTransitions transitions,
         PartyNamesLookup names, TimeProvider time, CancellationToken ct)
     {
@@ -70,7 +63,6 @@ public sealed class DisputeFeature : IServiceFeature
                 c.Access.DisputeOpenedAt = now;
                 c.Access.DisputeKind = kind;
                 c.Access.DisputeText = text;
-                if (c.From == Gabinety.Billing.AccessStatus.Completed) ReopenMoney(c);
             },
         }, ct);
         return result.ToErrorResult() ?? Results.Ok(AccessViewFeature.ToView(result.Access!, result.Payment, sub, admin: false, names: (await names.ForAsync([result.Access!], ct))[result.Access!.Id]));

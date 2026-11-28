@@ -79,7 +79,6 @@ public class DisputeApiTests
         Assert.Equal(h.Clock.GetUtcNow(), row.DisputeOpenedAt);
         Assert.Equal("practitioner_no_show", row.DisputeKind);
         Assert.Equal(Text, row.DisputeText); // trimmed
-        Assert.Null(row.PayoutDueAt);        // the status itself freezes the payout
         Assert.Null(row.CancelledAt);
         Assert.Empty(await Life.RefundRows(h, id));
     }

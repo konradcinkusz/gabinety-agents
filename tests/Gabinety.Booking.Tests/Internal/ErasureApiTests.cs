@@ -5,7 +5,7 @@ using System.Text.Json;
 using Gabinety.Booking.Features.Accesses.Create;
 using Gabinety.Booking.Features.Internal.Erasure;
 using Gabinety.Booking.Features.Payments;
-using Gabinety.Booking.Features.Payouts;
+using Gabinety.Booking.Features.Analytics;
 using Gabinety.Contracts.Booking;
 using Microsoft.EntityFrameworkCore;
 using AccessEntity = Gabinety.Booking.Features.Accesses.Entities.Access;
@@ -51,15 +51,14 @@ public class ErasureApiTests
                 Id = id, ClientUserId = client, AgentId = pid, AgentUserId = agentUser, PackageId = h.Package, PackageTitle = "demo-offering",
                 DurationMinutes = 60, PriceMinor = 12345, StartUtc = start, EndUtc = start.AddHours(1), Status = status,
                 StatusReason = withTexts ? SecretReason : null, BriefText = SecretBrief, BriefProblemSlug = "demo-problem", BriefAiAssisted = true, MeetingUrlSnapshot = MeetingUrl,
-                DisputeKind = withTexts ? "other" : null, DisputeText = withTexts ? SecretDispute : null, FeeMinor = 1851, PayoutMinor = 10494,
+                DisputeKind = withTexts ? "other" : null, DisputeText = withTexts ? SecretDispute : null,
                 IdempotencyKey = key ?? Guid.NewGuid(), CreatedAt = h.Clock.GetUtcNow(), ConfirmedAt = h.Clock.GetUtcNow(),
             });
             if (!withMoney) return;
             db.Payments.Add(new Payment { Id = Guid.NewGuid(), AccessId = id, Provider = "Mock", ProviderPaymentId = "pay_" + id.ToString("N"), AmountMinor = 12345, Status = PaymentStatus.Succeeded, RefundedMinor = 0, CreatedAt = h.Clock.GetUtcNow(), UpdatedAt = h.Clock.GetUtcNow() });
             db.LedgerEntries.AddRange(
                 new LedgerEntry { Id = Guid.NewGuid(), AccessId = id, Kind = LedgerKind.ClientCharge, AmountMinor = 12345, CreatedAt = h.Clock.GetUtcNow() },
-                new LedgerEntry { Id = Guid.NewGuid(), AccessId = id, Kind = LedgerKind.PlatformFee, AmountMinor = 1851, PairKey = PairKey.For(client, pid), CreatedAt = h.Clock.GetUtcNow() });
-            db.Payouts.Add(new Payout { Id = Guid.NewGuid(), AccessId = id, AgentId = pid, AmountMinor = 10494, Status = PayoutStatus.Pending, ProviderRef = "ref-" + id.ToString("N"), CreatedAt = h.Clock.GetUtcNow() });
+                new LedgerEntry { Id = Guid.NewGuid(), AccessId = id, Kind = LedgerKind.Refund, AmountMinor = 1851, CreatedAt = h.Clock.GetUtcNow() });
         });
         return id;
     }
@@ -73,8 +72,7 @@ public class ErasureApiTests
     /// <summary>Every money row of a booking as one string (a record of lists would compare by reference).</summary>
     static Task<string> MoneyOf(CreateHost h, Guid accessId) => h.Query(async db => string.Join("|",
         (await db.LedgerEntries.AsNoTracking().Where(l => l.AccessId == accessId).OrderBy(l => l.Id).ToListAsync()).Select(l => $"L {l.Id} {l.Kind} {l.AmountMinor} {l.CreatedAt:O}")
-        .Concat((await db.Payments.AsNoTracking().Where(p => p.AccessId == accessId).ToListAsync()).Select(p => $"P {p.Id} {p.Provider} {p.ProviderPaymentId} {p.AmountMinor} {p.Status} {p.RefundedMinor}"))
-        .Concat((await db.Payouts.AsNoTracking().Where(p => p.AccessId == accessId).ToListAsync()).Select(p => $"O {p.Id} {p.AgentId} {p.AmountMinor} {p.Status} {p.ProviderRef}"))));
+        .Concat((await db.Payments.AsNoTracking().Where(p => p.AccessId == accessId).ToListAsync()).Select(p => $"P {p.Id} {p.Provider} {p.ProviderPaymentId} {p.AmountMinor} {p.Status} {p.RefundedMinor}"))));
 
     [Fact]
     public async Task Both_roles_of_the_erased_user_lose_the_texts_and_the_ids_and_the_old_id_matches_no_row()
@@ -98,7 +96,7 @@ public class ErasureApiTests
         foreach (var b in new[] { c, p })
         {   // not personal, and the facts of the booking stay
             Assert.Equal(("demo-problem", true, 12345L), (b.BriefProblemSlug, b.BriefAiAssisted, b.PriceMinor));
-            Assert.Equal((1851L, 10494L, "other"), (b.FeeMinor, b.PayoutMinor, b.DisputeKind));
+            Assert.Equal("other", b.DisputeKind);
         }
         Assert.Equal(AccessStatus.Confirmed, c.Status);
         Assert.Equal(AccessStatus.Disputed, p.Status);
@@ -109,24 +107,19 @@ public class ErasureApiTests
     }
 
     [Fact]
-    public async Task Ledger_payments_and_payouts_stay_and_only_the_pair_key_loses_the_client_id()
+    public async Task Ledger_and_payments_stay_as_they_were()
     {
         using var h = NewHost();
         var user = NewUser("u"); var other = NewUser("other"); var pid = Guid.NewGuid();
         var id = await SeedAccess(h, user, other, agent: pid);
         var before = await MoneyOf(h, id);
-        Assert.Equal(4, before.Split("|").Length); // two ledger rows, the payment, the payout
+        Assert.Equal(3, before.Split("|").Length); // two ledger rows and the payment
 
         await Erase(h, user);
 
         Assert.Equal(before, await MoneyOf(h, id)); // ids, amounts, kinds, status, provider refs: all as they were
-        var fee = await h.Query(db => db.LedgerEntries.AsNoTracking().SingleAsync(l => l.AccessId == id && l.Kind == LedgerKind.PlatformFee));
-        Assert.DoesNotContain(user, fee.PairKey);
-        Assert.Equal(PairKey.For(Token(user), pid), fee.PairKey); // still one per (client, practitioner), now under the opaque token
-        var charge = await h.Query(db => db.LedgerEntries.AsNoTracking().SingleAsync(l => l.AccessId == id && l.Kind == LedgerKind.ClientCharge));
-        Assert.Null(charge.PairKey);
         var b = await Row(h, id);
-        Assert.Equal((12345L, 1851L, 10494L), (b.PriceMinor, b.FeeMinor, b.PayoutMinor));
+        Assert.Equal(12345L, b.PriceMinor);
     }
 
     [Fact]

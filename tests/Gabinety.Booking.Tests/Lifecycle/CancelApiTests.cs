@@ -29,7 +29,6 @@ public class CancelApiTests
         var row = await Life.Row(h, id);
         Assert.Equal(AccessStatus.CancelledByClient, row.Status);
         Assert.Equal(h.Clock.GetUtcNow(), row.CancelledAt);
-        Assert.Null(row.PayoutDueAt);
         var pay = await Life.PaymentOf(h, id);
         Assert.Equal(PaymentStatus.Refunded, pay.Status);
         Assert.Equal(10000, pay.RefundedMinor);
@@ -57,7 +56,6 @@ public class CancelApiTests
         Assert.Equal(10000, Assert.Single(p.Refunds).AmountMinor);
         var pay = await Life.PaymentOf(h, id);
         Assert.Equal((PaymentStatus.Refunded, 10000L), (pay.Status, pay.RefundedMinor));
-        Assert.Null((await Life.Row(h, id)).PayoutDueAt);
     }
 
     [Fact]
@@ -103,7 +101,6 @@ public class CancelApiTests
         Assert.Equal((PaymentStatus.Refunded, 10000L), (pay.Status, pay.RefundedMinor));
         Assert.Equal(10000, Assert.Single(p.Refunds).AmountMinor);
         Assert.Equal(10000, Assert.Single(await Life.RefundRows(h, id)).AmountMinor);
-        Assert.Null((await Life.Row(h, id)).PayoutDueAt);
     }
 
     [Fact]

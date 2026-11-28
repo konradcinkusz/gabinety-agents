@@ -1,5 +1,4 @@
 using System.Net;
-using Gabinety.Booking.Jobs.Payout;
 using Gabinety.Contracts.Booking;
 using Microsoft.EntityFrameworkCore;
 using AccessStatus = Gabinety.Billing.AccessStatus;
@@ -9,9 +8,7 @@ namespace Gabinety.Booking.Tests;
 /// <summary>A-03: the dispute right lasts until end + 72 h, also after the package completed.</summary>
 public class DisputeFromCompletedTests : IDisposable
 {
-    readonly CreateHost h;
-    readonly PayoutProvider provider;
-    public DisputeFromCompletedTests() => (h, provider) = PayJob.Host();
+    readonly CreateHost h = Life.Host(new RecordingProvider());
     public void Dispose() => h.Dispose();
 
     static readonly object Body = new { kind = "not_as_described", text = "demo-dispute-text: it was not what the offer said" };
@@ -21,25 +18,18 @@ public class DisputeFromCompletedTests : IDisposable
     {
         var id = await Auto.Seed(h, TimeSpan.FromHours(48));
         Assert.Equal(1, await Auto.Job(h).CompleteDueAsync(h.Clock.GetUtcNow(), default));
-        var b = await Life.Row(h, id);
-        Assert.Equal((AccessStatus.Completed, 1500L, 8500L), (b.Status, b.FeeMinor, b.PayoutMinor));
-        Assert.Equal(b.EndUtc + TimeSpan.FromHours(72), b.PayoutDueAt); // the dispute window of a package closes at end + 72 h, and so does the payout date
-        Assert.Single(await Life.Ledger(h, id), l => l.Kind == LedgerKind.PlatformFee);
+        Assert.Equal(AccessStatus.Completed, (await Life.Row(h, id)).Status);
         return id;
     }
 
     [Fact]
-    public async Task A_dispute_at_start_plus_60_h_on_a_Completed_access_succeeds_and_reopens_the_money()
+    public async Task A_dispute_at_start_plus_60_h_on_a_Completed_access_succeeds()
     {
         var id = await Completed();
         h.Clock.Advance(TimeSpan.FromHours(11)); // start + 60 h
         var r = await DisputeApiTests.Dispute(h, id, Life.Client, Body);
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-
-        var b = await Life.Row(h, id);
-        Assert.Equal(AccessStatus.Disputed, b.Status);
-        Assert.Equal((null, null, null), (b.FeeMinor, b.PayoutMinor, b.PayoutDueAt));
-        Assert.DoesNotContain(await Life.Ledger(h, id), l => l.Kind == LedgerKind.PlatformFee); // the pair is free for the booking that really earns the fee
+        Assert.Equal(AccessStatus.Disputed, (await Life.Row(h, id)).Status);
     }
 
     [Theory]
@@ -56,34 +46,27 @@ public class DisputeFromCompletedTests : IDisposable
     }
 
     [Fact]
-    public async Task While_disputed_the_payout_is_held_even_after_start_plus_72_h_and_a_release_pays_it_once_with_the_fee_set_again()
+    public async Task A_release_closes_the_claim_without_a_refund()
     {
         var id = await Completed();
         h.Clock.Advance(TimeSpan.FromHours(11));
         Assert.Equal(HttpStatusCode.OK, (await DisputeApiTests.Dispute(h, id, Life.Client, Body)).StatusCode);
-        h.Clock.Advance(TimeSpan.FromHours(30));
-        Assert.Equal(0, await PayJob.Job(h, provider).PayDueAsync(h.Clock.GetUtcNow(), default));
-        Assert.Empty(provider.Payouts);
 
         var resolve = await Adm.Resolve(h, id, Adm.Body("release"));
         Assert.Equal(HttpStatusCode.OK, resolve.StatusCode);
         var b = await Life.Row(h, id);
-        Assert.Equal((AccessStatus.Resolved, 1500L, 8500L), (b.Status, b.FeeMinor, b.PayoutMinor));
-        Assert.Single(await Life.Ledger(h, id), l => l.Kind == LedgerKind.PlatformFee);
-        Assert.Equal(1, await PayJob.Job(h, provider).PayDueAsync(h.Clock.GetUtcNow(), default));
-        Assert.Single(provider.Payouts);
+        Assert.Equal((AccessStatus.Resolved, "release"), (b.Status, b.DisputeResolution));
+        Assert.Empty(await Life.RefundRows(h, id));
     }
 
     [Fact]
-    public async Task A_full_refund_after_such_a_dispute_leaves_no_fee_row_so_the_pairs_next_access_still_earns_the_fee()
+    public async Task A_full_refund_after_such_a_dispute_resolves_the_access()
     {
         var id = await Completed();
         h.Clock.Advance(TimeSpan.FromHours(11));
         await DisputeApiTests.Dispute(h, id, Life.Client, Body);
         Assert.Equal(HttpStatusCode.OK, (await Adm.Resolve(h, id, Adm.Body("refund_full"))).StatusCode);
-        var b = await Life.Row(h, id);
-        Assert.Equal((AccessStatus.Resolved, 0L), (b.Status, b.FeeMinor ?? 0));
-        Assert.DoesNotContain(await Life.Ledger(h, id), l => l.Kind == LedgerKind.PlatformFee);
+        Assert.Equal((AccessStatus.Resolved, "refund_full"), ((await Life.Row(h, id)) is var b ? (b.Status, b.DisputeResolution) : default));
     }
 
     [Fact]

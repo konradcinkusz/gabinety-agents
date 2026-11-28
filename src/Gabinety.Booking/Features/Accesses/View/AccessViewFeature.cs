@@ -57,7 +57,6 @@ public sealed class AccessViewFeature : IServiceFeature
         // CONTRACTS 4.4 "after Confirmed": the practitioner sees the brief and the client name once the booking was confirmed at some point, i.e. from any
         // status but PendingPayment and Expired. Decided by status, not by confirmed_at (not every row sets it).
         var wasConfirmed = b.Status is not (Gabinety.Billing.AccessStatus.PendingPayment or Gabinety.Billing.AccessStatus.Expired);
-        var money = (long? m) => m is { } v ? new MoneyDto(v) : null;
         var flags = AccessPermissions.For(b, callerId, time ?? TimeProvider.System);
         return new AccessView(
             b.Id, Enum.Parse<ContractsStatus>(b.Status.ToString()), StatusReasonFor(b, admin), b.StartUtc, b.EndUtc, b.DurationMinutes, b.PackageTitle,
@@ -67,7 +66,7 @@ public sealed class AccessViewFeature : IServiceFeature
             confirmed && (isClient || isAgent) ? b.MeetingUrlSnapshot : null,
             b.Status == Gabinety.Billing.AccessStatus.PendingPayment ? b.HoldExpiresAt : null,
             new PaymentView(payment?.Status ?? PaymentStatus.Created, new MoneyDto(payment?.RefundedMinor ?? 0)),
-            isAgent || admin ? money(b.FeeMinor) : null, isAgent || admin ? money(b.PayoutMinor) : null,
+            null, null, // fee and payout: no longer computed (E-03); the contract members go in the next commit
             flags.CanCancel, flags.CanDispute, flags.CanReportNoShow, flags.CanReview,
             // The same planner the cancel endpoint runs, so what the dialog says is what the money does.
             flags.CanCancel && CancelPlanner.Plan(b, byClient: isClient, time?.GetUtcNow() ?? TimeProvider.System.GetUtcNow()) is { } plan ? plan.ToDto() : null,

@@ -8,7 +8,7 @@ namespace Gabinety.Booking.Tests.StripePayments;
 
 /// <summary>
 /// The Stripe adapter against the official <c>stripe/stripe-mock</c> container (pinned), which serves Stripe's OpenAPI spec and answers 400 to a request whose fields or types the spec does not know.
-/// It is the proof, without an account, that the requests are well formed for the real API: create-checkout, refund, transfer, connected account, account link and account read.
+/// It is the proof, without an account, that the requests are well formed for the real API: create-checkout and refund.
 /// It does not prove behaviour: stripe-mock returns canned objects, sends no webhooks and moves no money. CI's integration job runs it; Docker is not available everywhere.
 /// </summary>
 [Trait("tier", "integration")]
@@ -57,25 +57,11 @@ public sealed class StripeMockIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_refund_and_a_transfer_are_accepted_by_the_API_shape()
+    public async Task A_refund_is_accepted_by_the_API_shape()
     {
         var refund = await provider.PostRefundAsync("pi_123", 2500, "cs_123", $"refund:{Guid.NewGuid():N}:test", default);
         Assert.StartsWith("re_", refund);
-        var transfer = await provider.PostTransferAsync("acct_123", "ch_123", 8500, "booking_123", "cs_123", $"payout:{Guid.NewGuid():N}", default);
-        Assert.StartsWith("tr_", transfer);
         Assert.Contains((HttpMethod.Post, "/v1/refunds", HttpStatusCode.OK), recorder.Calls);
-        Assert.Contains((HttpMethod.Post, "/v1/transfers", HttpStatusCode.OK), recorder.Calls);
-    }
-
-    [Fact]
-    public async Task An_express_account_an_onboarding_link_and_the_account_read_are_accepted_by_the_API_shape()
-    {
-        var id = await provider.CreateAccountAsync(Guid.NewGuid(), default);
-        Assert.StartsWith("acct_", id);
-        Assert.StartsWith("http", await provider.CreateOnboardingLinkAsync(id, "https://demo.invalid/return", "https://demo.invalid/refresh", default));
-        var status = await provider.GetAccountStatusAsync(id, default);
-        Assert.Equal(id, status.AccountId);
-        Assert.All(recorder.Calls, c => Assert.Equal(HttpStatusCode.OK, c.Status));
     }
 
     [Fact]

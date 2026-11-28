@@ -11,8 +11,7 @@ namespace Gabinety.Booking.Jobs.AutoComplete;
 
 /// <summary>
 /// Completes the packages nobody disputed (A-03: <c>Confirmed</c> to <c>Completed</c> once <c>end_utc</c> has passed or the units are used up, see <see cref="IsDue"/>).
-/// The effects: <c>ended_at</c> (the earlier of <c>end_utc</c> and now) and <c>payout_due_at = max(end_utc + 48 h, start_utc + 72 h)</c>; the fee hook (T-04.08c) computes
-/// <c>fee_minor</c>/<c>payout_minor</c> in the same transaction. Each booking is its own transaction through <see cref="AccessTransitions"/> (trigger
+/// The effect: <c>ended_at</c> (the earlier of <c>end_utc</c> and now); the platform is the seller (E-03), so no fee and no payout is computed. Each booking is its own transaction through <see cref="AccessTransitions"/> (trigger
 /// <see cref="AccessTrigger.CompletionWindowElapsed"/>), which re-checks status and time under the row lock: a booking disputed, completed or cancelled meanwhile
 /// (by a client, another run or another instance) is no longer <c>Confirmed</c>, so it is a no-op, not an error. A disputed booking therefore can never be completed.
 /// Each cycle takes the due bookings oldest first in batches (<c>Jobs:AutoComplete:BatchSize</c>, 50) until none are left or <c>Jobs:AutoComplete:MaxPerRun</c> (500) were handled.
@@ -24,12 +23,6 @@ public class AutoCompleteJob(IServiceScopeFactory scopes, TimeProvider time, ICo
     public const string JobName = "auto_complete";
     public const string WindowKey = "Booking:CompleteAfterHours";
     public const int DefaultWindowHours = 48, DefaultBatch = 50, DefaultMaxPerRun = 500;
-
-    /// <summary>A package pays out at <c>end_utc + 72 h</c>: the claim window of a package closes then (the dispute window of CONTRACTS 4.2, measured from the end), and money never moves before it has closed (owner decision, A-03).</summary>
-    public static readonly TimeSpan PayoutDelay = TimeSpan.FromHours(72);
-
-    /// <summary><c>payout_due_at</c> of a completed package: <c>end + 72 h</c>. <paramref name="startUtc"/> stays in the signature for the callers; it no longer matters.</summary>
-    public static DateTimeOffset PayoutDueAt(DateTimeOffset startUtc, DateTimeOffset endUtc) => endUtc + PayoutDelay;
 
     public override string Name => JobName;
 
@@ -97,7 +90,6 @@ public class AutoCompleteJob(IServiceScopeFactory scopes, TimeProvider time, ICo
                     Effects = c =>
                     {
                         c.Access.EndedAt = c.Access.EndUtc < now ? c.Access.EndUtc : now; // when it really ended: the validity, or the moment the last unit went
-                        c.Access.PayoutDueAt = PayoutDueAt(c.Access.StartUtc, c.Access.EndUtc);
                     },
                 }, ct);
                 if (result.Applied) applied++; // Invalid (disputed, cancelled or completed meanwhile; not due) and NotFound are no-ops

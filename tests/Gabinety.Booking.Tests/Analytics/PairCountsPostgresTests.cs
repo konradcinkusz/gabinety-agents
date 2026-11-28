@@ -1,8 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using Gabinety.Booking.Features.Analytics;
 using Gabinety.Booking.Features.Accesses.Create;
-using Gabinety.Booking.Features.Payouts;
+using Gabinety.Booking.Features.Analytics;
 using Gabinety.Booking.Persistence;
 using Gabinety.Contracts.Booking;
 using Microsoft.AspNetCore.RateLimiting;

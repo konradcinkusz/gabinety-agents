@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using Gabinety.Booking.Features.Accesses.Create;
-using Gabinety.Booking.Features.Payouts;
 using Gabinety.Booking.Persistence;
 using Gabinety.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
@@ -64,10 +63,6 @@ public sealed class ErasureFeature : IServiceFeature
         {
             var batch = await db.Accesses.Where(b => b.ClientUserId == userId || b.AgentUserId == userId).OrderBy(b => b.Id).Take(BatchSize).ToListAsync(ct);
             if (batch.Count == 0) break;
-
-            var clientRows = batch.Where(b => b.ClientUserId == userId).ToDictionary(b => b.Id, b => b.AgentId);
-            var fees = clientRows.Count == 0 ? [] : await db.LedgerEntries.Where(l => l.PairKey != null && clientRows.Keys.Contains(l.AccessId)).ToListAsync(ct);
-            foreach (var l in fees) l.PairKey = PairKey.For(token, clientRows[l.AccessId]);
 
             foreach (var b in batch) Anonymise(b, userId, token);
             await db.SaveChangesAsync(ct);

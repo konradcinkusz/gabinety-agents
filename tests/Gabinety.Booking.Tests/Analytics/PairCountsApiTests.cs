@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Gabinety.Booking.Features.Accesses.Create;
-using Gabinety.Booking.Features.Payouts;
+using Gabinety.Booking.Features.Analytics;
 using Gabinety.Contracts.Booking;
 using AccessEntity = Gabinety.Booking.Features.Accesses.Entities.Access;
 using AccessStatus = Gabinety.Billing.AccessStatus;

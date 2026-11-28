@@ -22,7 +22,6 @@ public sealed class LedgerEntry
     public Guid AccessId { get; set; }
     public LedgerKind Kind { get; set; }
     public long AmountMinor { get; set; }
-    public string? PairKey { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }
 
@@ -49,10 +48,7 @@ sealed class LedgerEntryConfiguration : IEntityTypeConfiguration<LedgerEntry>
         b.Property(x => x.AccessId).HasColumnName("booking_id");
         b.Property(x => x.Kind).HasColumnName("kind").HasConversion<string>().HasMaxLength(30);
         b.Property(x => x.AmountMinor).HasColumnName("amount_minor");
-        b.Property(x => x.PairKey).HasColumnName("pair_key").HasMaxLength(80);
         b.Property(x => x.CreatedAt).HasColumnName("created_at");
         b.HasIndex(x => x.AccessId);
-        // One platform fee per client/practitioner pair, race-safe: the loser's insert fails (CONTRACTS 4.1, 9.1).
-        b.HasIndex(x => x.PairKey).IsUnique().HasFilter("kind = 'PlatformFee'");
     }
 }

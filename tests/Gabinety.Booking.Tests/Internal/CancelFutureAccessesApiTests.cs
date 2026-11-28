@@ -27,7 +27,6 @@ public class CancelFutureAccessesApiTests
         public string Name => inner.Name;
         public Task<CheckoutResult> CreateCheckoutAsync(CheckoutRequest r, CancellationToken ct) => inner.CreateCheckoutAsync(r, ct);
         public Task<RefundResult> RefundAsync(RefundRequest r, CancellationToken ct) => Down ? throw new HttpRequestException("provider down") : inner.RefundAsync(r, ct);
-        public Task<PayoutResult> PayoutAsync(PayoutRequest r, CancellationToken ct) => inner.PayoutAsync(r, ct);
         public Gabinety.Booking.Payments.Abstractions.WebhookEvent? VerifyWebhook(ReadOnlySpan<byte> rawBody, string? sig) => inner.VerifyWebhook(rawBody, sig);
     }
 
@@ -76,7 +75,6 @@ public class CancelFutureAccessesApiTests
         Assert.Equal(AccessStatus.CancelledByPractitioner, row.Status);
         Assert.Equal("practitioner_suspended", row.StatusReason);
         Assert.Equal(h.Clock.GetUtcNow(), row.CancelledAt);
-        Assert.Null(row.PayoutDueAt); // the client pays nothing and the practitioner earns nothing (CONTRACTS 9.2)
         var pay = await Life.PaymentOf(h, id);
         Assert.Equal((PaymentStatus.Refunded, h.PriceMinor), (pay.Status, pay.RefundedMinor));
         Assert.Equal(h.PriceMinor, Assert.Single(await Life.RefundRows(h, id)).AmountMinor);

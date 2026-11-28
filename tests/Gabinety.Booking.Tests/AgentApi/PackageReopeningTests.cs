@@ -4,7 +4,7 @@ using Gabinety.Billing;
 using Gabinety.Booking.Agents.Abstractions;
 using Gabinety.Booking.Features.AgentApi;
 using Gabinety.Booking.Features.Payments;
-using Gabinety.Booking.Features.Payouts;
+using Gabinety.Booking.Features.Analytics;
 using Gabinety.Contracts.Booking;
 using Gabinety.Contracts.Directory;
 using Microsoft.EntityFrameworkCore;
@@ -100,7 +100,7 @@ public class PackageReopeningTests
     // ---- the whole path on InMemory
 
     [Fact]
-    public async Task A_failed_last_task_reopens_the_package_completed_by_exhaustion_and_takes_the_money_decision_back()
+    public async Task A_failed_last_task_reopens_the_package_completed_by_exhaustion()
     {
         await using var h = Reopen.Host();
         var (package, tasks) = await Reopen.Ordered(h, Me, Slug, Offer);
@@ -108,21 +108,19 @@ public class PackageReopeningTests
         Assert.Equal(1, await Reopen.Complete(h)); // the unit is used up: the job completes the package
         var done = await Life.Row(h, package);
         Assert.Equal(AccessStatus.Completed, done.Status);
-        Assert.NotNull(done.FeeMinor); Assert.NotNull(done.PayoutMinor); Assert.NotNull(done.PayoutDueAt); Assert.NotNull(done.EndedAt);
-        Assert.Single(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee);
+        Assert.NotNull(done.EndedAt);
 
         await Reopen.FailAll(h, Me);
         Assert.Equal(AgentTaskStatus.Failed, (await TaskFx.Task(h, tasks[0])).Status);
 
         var b = await Life.Row(h, package);
         Assert.Equal((AccessStatus.Confirmed, 0L), (b.Status, b.UnitsUsed)); // the client has the unit back and may use it
-        Assert.Equal((null, null, null, null), (b.FeeMinor, b.PayoutMinor, b.PayoutDueAt, b.EndedAt));
-        Assert.DoesNotContain(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee);
+        Assert.Null(b.EndedAt);
         Assert.Equal(0, await Reopen.Complete(h)); // not due any more: the unit is free
     }
 
     [Fact]
-    public async Task The_reopened_package_takes_a_new_task_and_when_that_one_uses_the_unit_it_completes_again_with_the_fee_claimed_again()
+    public async Task The_reopened_package_takes_a_new_task_and_when_that_one_uses_the_unit_it_completes_again()
     {
         await using var h = Reopen.Host();
         var (package, _) = await Reopen.Ordered(h, Me, Slug, Offer);
@@ -134,8 +132,6 @@ public class PackageReopeningTests
         Assert.Equal(1, await Reopen.Complete(h));
         var b = await Life.Row(h, package);
         Assert.Equal(AccessStatus.Completed, b.Status);
-        Assert.NotNull(b.FeeMinor);
-        Assert.Single(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee); // the pair was free again: exactly one fee row, not zero and not two
     }
 
     [Fact]
@@ -171,32 +167,7 @@ public class PackageReopeningTests
 
         var b = await Life.Row(h, package);
         Assert.Equal((AccessStatus.Completed, 0L), (b.Status, b.UnitsUsed));
-        Assert.Equal((before.FeeMinor, before.PayoutMinor, before.PayoutDueAt, before.EndedAt), (b.FeeMinor, b.PayoutMinor, b.PayoutDueAt, b.EndedAt));
-        Assert.Single(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee);
-    }
-
-    [Theory]
-    [InlineData(PayoutStatus.Sent, true)]
-    [InlineData(PayoutStatus.Pending, false)] // the provider may already hold the request: not paid yet, but not ours to take back
-    [InlineData(PayoutStatus.Failed, false)]
-    public async Task A_package_that_was_paid_out_or_is_being_paid_is_left_alone(PayoutStatus status, bool withLedgerEntry)
-    {
-        await using var h = Reopen.Host();
-        var (package, _) = await Reopen.Ordered(h, Me, Slug, Offer);
-        await Reopen.Complete(h);
-        var before = await Life.Row(h, package);
-        await h.Seed(db =>
-        {
-            db.Payouts.Add(new Payout { Id = Guid.NewGuid(), AccessId = package, AgentId = h.Agent, AmountMinor = before.PayoutMinor!.Value, Status = status, ProviderRef = "demo-ref", CreatedAt = h.Clock.GetUtcNow(), SentAt = h.Clock.GetUtcNow() });
-            if (withLedgerEntry) db.LedgerEntries.Add(new LedgerEntry { Id = Guid.NewGuid(), AccessId = package, Kind = LedgerKind.PractitionerPayout, AmountMinor = before.PayoutMinor!.Value, CreatedAt = h.Clock.GetUtcNow() });
-        });
-        await Reopen.FailAll(h, Me);
-
-        var b = await Life.Row(h, package);
-        Assert.Equal((AccessStatus.Completed, 0L), (b.Status, b.UnitsUsed));
-        Assert.Equal((before.FeeMinor, before.PayoutMinor, before.PayoutDueAt), (b.FeeMinor, b.PayoutMinor, b.PayoutDueAt));
-        Assert.Single(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee);
-        Assert.Equal(withLedgerEntry ? 1 : 0, (await Reopen.Ledger(h, package)).Count(l => l.Kind == LedgerKind.PractitionerPayout));
+        Assert.Equal(before.EndedAt, b.EndedAt);
     }
 
     [Theory]
@@ -224,7 +195,7 @@ public class PackageReopeningTests
         Assert.Equal(HttpStatusCode.OK, dispute.StatusCode);
         await Reopen.FailAll(h, Me);
         var b = await Life.Row(h, package);
-        Assert.Equal((AccessStatus.Disputed, 0L, (long?)null), (b.Status, b.UnitsUsed, b.FeeMinor));
+        Assert.Equal((AccessStatus.Disputed, 0L), (b.Status, b.UnitsUsed));
     }
 
     // ---- the race with AutoCompleteJob (InMemory: both go through the shared gate; PostgreSQL: PackageReopeningIntegrationTests)
@@ -249,8 +220,6 @@ public class PackageReopeningTests
 
             var b = await Life.Row(h, package);
             Assert.True((b.Status, b.UnitsUsed) == (AccessStatus.Confirmed, 0L), $"round {round}: {b.Status}, used {b.UnitsUsed}");
-            Assert.Null(b.FeeMinor);
-            Assert.DoesNotContain(await Reopen.Ledger(h, package), l => l.Kind == LedgerKind.PlatformFee);
         }
     }
 }

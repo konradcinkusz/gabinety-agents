@@ -51,7 +51,7 @@ public class DemoResetApiTests
         var pay = Guid.NewGuid();
         db.Payments.Add(new Payment { Id = pay, AccessId = id, Provider = "Mock", ProviderPaymentId = "mock_" + pay.ToString("N"), AmountMinor = 10000, Status = PaymentStatus.Succeeded, CreatedAt = now, UpdatedAt = now });
         var led = Guid.NewGuid();
-        db.LedgerEntries.Add(new LedgerEntry { Id = led, AccessId = id, Kind = LedgerKind.PlatformFee, AmountMinor = 1500, PairKey = Guid.NewGuid().ToString("N"), CreatedAt = now });
+        db.LedgerEntries.Add(new LedgerEntry { Id = led, AccessId = id, Kind = LedgerKind.ClientCharge, AmountMinor = 1500, CreatedAt = now });
         db.IdempotencyRecords.Add(new IdempotencyRecord { ClientUserId = clientUser, IdempotencyKey = key, RequestHash = "h", ResponseStatus = 201, ResponseBody = "{}", CreatedAt = now });
         if (eventId != null) db.WebhookEvents.Add(new WebhookEvent { Provider = provider, EventId = eventId, ReceivedAt = now, Outcome = WebhookOutcome.Applied });
         return new(id, pay, led);

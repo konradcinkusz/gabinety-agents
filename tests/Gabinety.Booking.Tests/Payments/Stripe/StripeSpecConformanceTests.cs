@@ -40,18 +40,14 @@ public partial class StripeSpecConformanceTests
         var h = new Handler()
             .On(HttpMethod.Post, "/v1/checkout/sessions", Fx.Load("response.checkout.session.create"))
             .On(HttpMethod.Get, $"/v1/checkout/sessions/{Fx.SessionId}", Fx.Load("response.checkout.session.retrieve.paid.expanded"))
-            .On(HttpMethod.Post, "/v1/refunds", Fx.Load("response.refund")).On(HttpMethod.Post, "/v1/transfers", Fx.Load("response.transfer"))
-            .On(HttpMethod.Post, "/v1/accounts", Fx.Load("response.account.created")).On(HttpMethod.Post, "/v1/account_links", Fx.Load("response.account_link"));
+            .On(HttpMethod.Post, "/v1/refunds", Fx.Load("response.refund"));
         var p = Fx.Provider(h);
         var access = Guid.NewGuid();
         await p.CreateCheckoutAsync(new CheckoutRequest(access, 5000, "PLN", "demo", "https://demo.invalid/b"), default);
         await p.RefundAsync(new RefundRequest(Fx.SessionId, 100, "k1"), default);
-        await p.PayoutAsync(new PayoutRequest(Guid.NewGuid(), 100, "PLN", "k2", "acct_1", Fx.SessionId, access), default);
-        await p.CreateAccountAsync(Guid.NewGuid(), default);
-        await p.CreateOnboardingLinkAsync("acct_1", "https://x.invalid/r", "https://x.invalid/f", default);
 
         var posts = h.Requests.Where(r => r.Method == HttpMethod.Post).ToList();
-        Assert.Equal(5, posts.Count);
+        Assert.Equal(2, posts.Count);
         var unknown = posts.SelectMany(r => r.Form.Keys.Select(k => (r.PathAndQuery, Key: k, Path: Normalise(k)))).Where(x => !Known(x.PathAndQuery, x.Path)).ToList();
         Assert.True(unknown.Count == 0, "not in the OpenAPI spec: " + string.Join(", ", unknown.Select(u => $"{u.PathAndQuery} {u.Key}")));
     }
@@ -61,7 +57,6 @@ public partial class StripeSpecConformanceTests
     [InlineData("allowed_payment_method_types[1]", "allowed_payment_method_types[]")]
     [InlineData("metadata[booking_id]", "metadata.booking_id")]
     [InlineData("payment_intent_data[metadata][booking_id]", "payment_intent_data.metadata.booking_id")]
-    [InlineData("controller[stripe_dashboard][type]", "controller.stripe_dashboard.type")]
     [InlineData("amount", "amount")]
     public void The_key_normaliser_matches_the_extractor(string key, string expected) => Assert.Equal(expected, Normalise(key));
 
@@ -71,7 +66,7 @@ public partial class StripeSpecConformanceTests
         Assert.False(Known("/v1/refunds", "refund_the_lot"));
         Assert.True(Known("/v1/refunds", "reverse_transfer"));
         Assert.True(Known("/v1/refunds", "metadata.provider_payment_id"));
-        Assert.False(Known("/v1/transfers", "application_fee_amount"));
+        Assert.False(Known("/v1/refunds", "application_fee_amount"));
     }
 
     [Theory]
@@ -82,9 +77,6 @@ public partial class StripeSpecConformanceTests
     [InlineData("response.checkout.session.create", "checkout.session")]
     [InlineData("response.checkout.session.retrieve.paid", "checkout.session")]
     [InlineData("response.refund", "refund")]
-    [InlineData("response.transfer", "transfer")]
-    [InlineData("response.account.ready", "account")]
-    [InlineData("response.account_link", "account_link")]
     public void A_recorded_fixture_uses_only_properties_the_spec_defines(string fixture, string objectType)
     {
         var root = JsonDocument.Parse(Fx.Load(fixture)).RootElement;

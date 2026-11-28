@@ -275,7 +275,6 @@ public class DisputesResolveTests
         public string Name => "Mock";
         public Task<CheckoutResult> CreateCheckoutAsync(CheckoutRequest r, CancellationToken ct) => throw new HttpRequestException("down");
         public Task<RefundResult> RefundAsync(RefundRequest r, CancellationToken ct) => throw new HttpRequestException("down");
-        public Task<PayoutResult> PayoutAsync(PayoutRequest r, CancellationToken ct) => throw new HttpRequestException("down");
         public Gabinety.Booking.Payments.Abstractions.WebhookEvent? VerifyWebhook(ReadOnlySpan<byte> rawBody, string? sig) => null;
     }
 
