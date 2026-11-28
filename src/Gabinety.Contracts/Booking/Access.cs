@@ -21,7 +21,7 @@ public enum DisputeKind { NotAsDescribed, PractitionerNoShow, Other }
 public enum Resolution { Release, RefundFull, RefundPartial }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum LedgerKind { ClientCharge, Refund, PlatformFee, PractitionerPayout, PayoutReversal }
+public enum LedgerKind { ClientCharge, Refund }
 
 
 public sealed record BriefDto([property: Required, StringLength(2000, MinimumLength = 20)] string Text, string? ProblemSlug, bool AiAssisted);
@@ -47,13 +47,13 @@ public sealed record PaymentView(PaymentStatus Status, MoneyDto Refunded);
 
 public sealed record AccessView(Guid Id, AccessStatus Status, string? StatusReason, [property: System.Text.Json.Serialization.JsonConverter(typeof(Gabinety.Contracts.Common.UtcInstantConverter))] DateTimeOffset StartUtc, [property: System.Text.Json.Serialization.JsonConverter(typeof(Gabinety.Contracts.Common.UtcInstantConverter))] DateTimeOffset EndUtc,
     int DurationMinutes, [property: JsonPropertyName("offeringTitle")] string PackageTitle, MoneyDto Price, [property: JsonPropertyName("practitioner")] AgentRef Agent, ClientRef? Client, BriefDto? Brief,
-    string? MeetingUrl, [property: System.Text.Json.Serialization.JsonConverter(typeof(Gabinety.Contracts.Common.UtcInstantNullableConverter))] DateTimeOffset? HoldExpiresAt, PaymentView Payment, MoneyDto? Fee, MoneyDto? Payout,
+    string? MeetingUrl, [property: System.Text.Json.Serialization.JsonConverter(typeof(Gabinety.Contracts.Common.UtcInstantNullableConverter))] DateTimeOffset? HoldExpiresAt, PaymentView Payment,
     bool CanCancel, bool CanDispute, bool CanReportNoShow, bool CanReview, CancelOutcomeDto? CancelOutcome = null,
     string Kind = "Tasks", long UnitsTotal = 0, long UnitsUsed = 0);
 
 public sealed record ReviewabilityDto(bool Reviewable, string ClientUserId, [property: JsonPropertyName("practitionerId")] Guid AgentId, [property: System.Text.Json.Serialization.JsonConverter(typeof(Gabinety.Contracts.Common.UtcInstantNullableConverter))] DateTimeOffset? CompletedAt);
 
-/// <summary>One row of <c>GET /internal/v1/analytics/pair-counts</c> (T-10.03): a client-practitioner pair and its paid bookings. <c>PairKey</c> is the fee hook's key. Ids and a count only.</summary>
+/// <summary>One row of <c>GET /internal/v1/analytics/pair-counts</c> (T-10.03): a client-practitioner pair and its paid bookings. <c>PairKey</c> is a stable key of the pair. Ids and a count only.</summary>
 public sealed record PairCountDto(string PairKey, string ClientUserId, [property: JsonPropertyName("practitionerId")] Guid AgentId, [property: JsonPropertyName("bookings")] int Accesses);
 
 /// <summary>Body of <c>POST /api/v1/me/api-keys</c> (docs/agentic/PLAN.md B-01). The name is user free text: 1 to 60 characters.</summary>

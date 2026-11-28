@@ -13,8 +13,6 @@ public enum MoneyEvent
     DisputeRefundPartial,
 }
 
-public readonly record struct Settlement(Money Refund, Money AgentShare, Money Fee);
-
 /// <summary>CONTRACTS 9.2 as pure functions. No clock: the caller passes <c>now</c>.</summary>
 public static class RefundPolicy
 {
@@ -23,7 +21,11 @@ public static class RefundPolicy
     public static MoneyEvent ForClientCancellation(DateTimeOffset start, DateTimeOffset now)
         => start - now >= FullRefundWindow ? MoneyEvent.ClientCancelledEarly : MoneyEvent.ClientCancelledLate;
 
-    public static Settlement Settle(MoneyEvent e, Money price, int rateBps, bool pairAlreadyCharged, Money? refund = null)
+    /// <summary>
+    /// What goes back to the client for an event (CONTRACTS 9.2; E-03: the platform is the seller, so there is no provider share and no fee to compute).
+    /// <paramref name="refund"/> is required for, and only for, <see cref="MoneyEvent.DisputeRefundPartial"/>.
+    /// </summary>
+    public static Money RefundFor(MoneyEvent e, Money price, Money? refund = null)
     {
         if (refund.HasValue != (e == MoneyEvent.DisputeRefundPartial))
             throw new ArgumentException("A refund amount is required for, and only for, DisputeRefundPartial.", nameof(refund));
@@ -35,16 +37,15 @@ public static class RefundPolicy
             case MoneyEvent.PractitionerCancelled:
             case MoneyEvent.HoldExpiredPaymentSucceeded:
             case MoneyEvent.DisputeRefundFull:
-                return new Settlement(price, zero, zero);
+                return price;
             case MoneyEvent.ClientCancelledLate:
             case MoneyEvent.CompletedNoDispute:
             case MoneyEvent.ClientNoShow:
             case MoneyEvent.DisputeRelease:
-                var full = Fees.Calculate(price, rateBps, pairAlreadyCharged);
-                return new Settlement(zero, full.Payout, full.Fee);
+                return zero;
             case MoneyEvent.DisputeRefundPartial:
-                var part = Fees.CalculatePartialRefund(price, refund!.Value, rateBps, pairAlreadyCharged);
-                return new Settlement(refund.Value, part.Payout, part.Fee);
+                if (refund!.Value.Minor < 0 || refund.Value.Minor > price.Minor) throw new ArgumentOutOfRangeException(nameof(refund));
+                return refund.Value;
             default:
                 throw new ArgumentOutOfRangeException(nameof(e));
         }

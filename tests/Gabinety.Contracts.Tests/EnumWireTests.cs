@@ -31,7 +31,7 @@ public sealed class EnumWireTests
         { typeof(AgentStatus), AgentStatus.Suspended, "Suspended" },
         { typeof(AccessStatus), AccessStatus.LateCancelledByClient, "LateCancelledByClient" },
         { typeof(PaymentStatus), PaymentStatus.PartiallyRefunded, "PartiallyRefunded" },
-        { typeof(LedgerKind), LedgerKind.PractitionerPayout, "PractitionerPayout" },
+        { typeof(LedgerKind), LedgerKind.ClientCharge, "ClientCharge" },
         { typeof(ReviewStatus), ReviewStatus.Held, "Held" },
         { typeof(AssistantState), AssistantState.NotAuthenticated, "NotAuthenticated" },
     };

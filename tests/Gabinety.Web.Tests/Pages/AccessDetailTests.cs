@@ -89,15 +89,6 @@ public class AccessDetailTests
     }
 
     [Fact]
-    public async Task Fee_and_payout_are_shown_when_the_service_sends_them()
-    {
-        await using var f = await Open(Detail("Completed", fee: new MoneyDto(3750, "PLN"), payout: new MoneyDto(21250, "PLN")));
-        var page = await f.Browser.GetAsync(Detail_ + "?role=practitioner");
-        Assert.Equal(["Prowizja", "Wypłata dla dostawcy"], page.All(".dl dt").Select(d => d.TextContent).TakeLast(2));
-        Assert.Equal(["37,50 zł", "212,50 zł"], page.All(".dl dd").Select(d => d.TextContent).TakeLast(2));
-    }
-
-    [Fact]
     public async Task The_brief_is_text_never_markup()
     {
         await using var f = await Open(Detail(brief: "<script>alert('x')</script> <b>pogrubione</b>"));

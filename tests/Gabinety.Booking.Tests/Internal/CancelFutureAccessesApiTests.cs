@@ -79,7 +79,6 @@ public class CancelFutureAccessesApiTests
         Assert.Equal((PaymentStatus.Refunded, h.PriceMinor), (pay.Status, pay.RefundedMinor));
         Assert.Equal(h.PriceMinor, Assert.Single(await Life.RefundRows(h, id)).AmountMinor);
         Assert.Equal(h.PriceMinor, Assert.Single(provider.Refunds).AmountMinor);
-        Assert.DoesNotContain(await Life.Ledger(h, id), l => l.Kind is LedgerKind.PlatformFee or LedgerKind.PractitionerPayout);
     }
 
     [Fact]

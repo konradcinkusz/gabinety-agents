@@ -66,7 +66,6 @@ public sealed class AccessViewFeature : IServiceFeature
             confirmed && (isClient || isAgent) ? b.MeetingUrlSnapshot : null,
             b.Status == Gabinety.Billing.AccessStatus.PendingPayment ? b.HoldExpiresAt : null,
             new PaymentView(payment?.Status ?? PaymentStatus.Created, new MoneyDto(payment?.RefundedMinor ?? 0)),
-            null, null, // fee and payout: no longer computed (E-03); the contract members go in the next commit
             flags.CanCancel, flags.CanDispute, flags.CanReportNoShow, flags.CanReview,
             // The same planner the cancel endpoint runs, so what the dialog says is what the money does.
             flags.CanCancel && CancelPlanner.Plan(b, byClient: isClient, time?.GetUtcNow() ?? TimeProvider.System.GetUtcNow()) is { } plan ? plan.ToDto() : null,

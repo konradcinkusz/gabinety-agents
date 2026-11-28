@@ -15,7 +15,7 @@ public static class AccessesText
     public static class Detail
     {
         public const string Units = "Pakiet", ValidUntil = "Ważny do", Usage = "Wykorzystanie", Status = "Status", Price = "Cena", Payment = "Płatność";
-        public const string Refunded = "Zwrócono: {0}", Fee = "Prowizja", Payout = "Wypłata dla dostawcy";
+        public const string Refunded = "Zwrócono: {0}";
         public const string Brief = "Zastosowanie (klient)", BriefOwn = "Twoje zastosowanie";
         public const string ActiveLine = "Dostęp aktywny do {0}.", CompletedLine = "Pakiet zakończony.", RefundLine = "Zwrot za ten dostęp: {0}.", NoRefundLine = "Rezygnacja bez zwrotu.", Rebook = "Wykup ponownie";
     }

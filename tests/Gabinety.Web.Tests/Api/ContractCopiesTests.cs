@@ -95,7 +95,7 @@ public class ContractCopiesTests
     {
         // Booking serializes BookingStatus with the attribute converter: PascalCase, which is also what the Polish labels are keyed by.
         var real = new AccessView(Id, status, null, At, At.AddHours(1), 60, "Konsultacja", new MoneyDto(25000), new AgentRef(Id, "Anna", "demo-anna"), new ClientRef("demo-client"), null, null, null,
-            new PaymentView(PaymentStatus.Succeeded, new MoneyDto(0)), null, null, true, false, false, false);
+            new PaymentView(PaymentStatus.Succeeded, new MoneyDto(0)), true, false, false, false);
         RoundTrip<W.PageDto<W.AccessViewDto>>(new Page<AccessView>([real], null), new JsonSerializerOptions(JsonSerializerDefaults.Web), c =>
         {
             Assert.Equal(status.ToString(), c.Items[0].Status);
@@ -122,7 +122,7 @@ public class ContractCopiesTests
     public void The_access_a_dispute_card_reads_is_the_access_view_with_the_payment_as_its_wire_name(PaymentStatus payment)
     {
         var real = new AccessView(Id, AccessStatus.Disputed, null, At, At.AddHours(1), 60, "Audyt kodu", new MoneyDto(18000), new AgentRef(Id, "", "demo-anna"), null, null, null, null,
-            new PaymentView(payment, new MoneyDto(10000)), null, null, false, false, false, false);
+            new PaymentView(payment, new MoneyDto(10000)), false, false, false, false);
         RoundTrip<W.AdminAccessDto>(real, new JsonSerializerOptions(JsonSerializerDefaults.Web), c =>
         {
             Assert.Equal(payment.ToString(), c.Payment.Status); // the keys of the Polish labels
@@ -138,14 +138,14 @@ public class ContractCopiesTests
     public void The_access_detail_with_every_field_the_pages_read()
     {
         var real = new AccessView(Id, AccessStatus.Confirmed, "powód", At, At.AddHours(1), 60, "Audyt", new MoneyDto(25000), new AgentRef(Id, "Anna", "demo-anna"), new ClientRef("demo-client"),
-            new BriefDto("Opis problemu demo, syntetyczny.", "audyt-kodu", true), "https://meet.example/x", At.AddMinutes(10), new PaymentView(PaymentStatus.PartiallyRefunded, new MoneyDto(9000)), new MoneyDto(3750), new MoneyDto(21250),
+            new BriefDto("Opis problemu demo, syntetyczny.", "audyt-kodu", true), "https://meet.example/x", At.AddMinutes(10), new PaymentView(PaymentStatus.PartiallyRefunded, new MoneyDto(9000)),
             true, false, true, false, new CancelOutcomeDto(CancelOutcomeKind.Partial, new MoneyDto(9000)));
         RoundTrip<W.AccessDetailDto>(real, Plain, c =>
         {
             Assert.Equal(("Confirmed", "PartiallyRefunded", 9000L), (c.Status, c.Payment.Status, c.Payment.Refunded.AmountMinor));
             Assert.Equal((true, false, true, false), (c.CanCancel, c.CanDispute, c.CanReportNoShow, c.CanReview));
             Assert.Equal(("audyt-kodu", true, "https://meet.example/x"), (c.Brief!.ProblemSlug, c.Brief.AiAssisted, c.MeetingUrl));
-            Assert.Equal((3750L, 21250L, At.AddMinutes(10)), (c.Fee!.AmountMinor, c.Payout!.AmountMinor, c.HoldExpiresAt));
+            Assert.Equal(At.AddMinutes(10), c.HoldExpiresAt);
             Assert.Equal(("Anna", "demo-anna", "demo-client"), (c.Agent.DisplayName, c.Agent.Slug, c.Client!.DisplayName));
             Assert.Equal(("partial", 9000L), (c.CancelOutcome!.Outcome, c.CancelOutcome.Refund.AmountMinor)); // F-11: the wire name is snake_case
         });
@@ -155,8 +155,8 @@ public class ContractCopiesTests
     public void The_access_detail_without_the_optional_parts_has_no_cancel_outcome()
     {
         var real = new AccessView(Id, AccessStatus.PendingPayment, null, At, At.AddHours(1), 30, "Audyt", new MoneyDto(25000), new AgentRef(Id, "Anna", "demo-anna"), null, null, null, null,
-            new PaymentView(PaymentStatus.Created, new MoneyDto(0)), null, null, false, false, false, false);
-        RoundTrip<W.AccessDetailDto>(real, Plain, c => { Assert.Null(c.Client); Assert.Null(c.Brief); Assert.Null(c.MeetingUrl); Assert.Null(c.Fee); Assert.Null(c.CancelOutcome); });
+            new PaymentView(PaymentStatus.Created, new MoneyDto(0)), false, false, false, false);
+        RoundTrip<W.AccessDetailDto>(real, Plain, c => { Assert.Null(c.Client); Assert.Null(c.Brief); Assert.Null(c.MeetingUrl); Assert.Null(c.CancelOutcome); });
     }
 
     [Fact]

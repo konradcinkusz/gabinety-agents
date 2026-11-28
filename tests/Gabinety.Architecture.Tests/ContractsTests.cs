@@ -83,7 +83,7 @@ public class InstantTests
     {
         var v = new AccessView(Guid.Empty, AccessStatus.PendingPayment, null, new DateTimeOffset(2026, 12, 1, 10, 30, 0, TimeSpan.FromHours(1)),
             new DateTimeOffset(2026, 12, 1, 11, 0, 0, TimeSpan.FromHours(1)), 30, "t", new MoneyDto(1), new AgentRef(Guid.Empty, "d", "s"),
-            null, null, null, null, new PaymentView(PaymentStatus.Created, new MoneyDto(0)), null, null, false, false, false, false);
+            null, null, null, null, new PaymentView(PaymentStatus.Created, new MoneyDto(0)), false, false, false, false);
         var json = JsonSerializer.Serialize(v, Web);
         Assert.Contains("\"startUtc\":\"2026-12-01T09:30:00Z\"", json);
         Assert.Contains("\"holdExpiresAt\":null", json);
