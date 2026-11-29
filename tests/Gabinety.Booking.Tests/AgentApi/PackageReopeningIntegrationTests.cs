@@ -1,6 +1,6 @@
 using Gabinety.Billing;
 using Gabinety.Booking.Features.Payments;
-using Gabinety.Booking.Features.Payouts;
+using Gabinety.Booking.Features.Analytics;
 using Gabinety.Booking.Persistence;
 using Gabinety.Contracts.Booking;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +39,7 @@ public class PackageReopeningIntegrationTests : IAsyncLifetime
     AccessDbContext NewDb() => new(new DbContextOptionsBuilder<AccessDbContext>().UseNpgsql(pg.GetConnectionString()).Options);
 
     [Fact]
-    public async Task The_whole_path_reopens_the_package_removes_the_unpaid_fee_row_and_frees_the_pair()
+    public async Task The_whole_path_reopens_the_package_and_it_completes_again()
     {
         var client = AgentApiFx.NewUser();
         var (package, tasks) = await Reopen.Ordered(host, client, Slug, Offer);
@@ -47,8 +47,7 @@ public class PackageReopeningIntegrationTests : IAsyncLifetime
         await using (var db = NewDb())
         {
             var done = await db.Accesses.AsNoTracking().SingleAsync(b => b.Id == package);
-            Assert.Equal((AccessStatus.Completed, true), (done.Status, done.FeeMinor is not null));
-            Assert.Single(await db.LedgerEntries.AsNoTracking().Where(l => l.AccessId == package && l.Kind == LedgerKind.PlatformFee).ToListAsync());
+            Assert.Equal((AccessStatus.Completed, true), (done.Status, done.EndedAt is not null));
         }
 
         await Reopen.FailAll(host, client);
@@ -56,41 +55,15 @@ public class PackageReopeningIntegrationTests : IAsyncLifetime
         await using (var db = NewDb())
         {
             var b = await db.Accesses.AsNoTracking().SingleAsync(x => x.Id == package);
-            Assert.Equal((AccessStatus.Confirmed, 0L, null, null, null, null), (b.Status, b.UnitsUsed, b.FeeMinor, b.PayoutMinor, b.PayoutDueAt, b.EndedAt));
-            Assert.Empty(await db.LedgerEntries.AsNoTracking().Where(l => l.AccessId == package && l.Kind == LedgerKind.PlatformFee).ToListAsync());
+            Assert.Equal((AccessStatus.Confirmed, 0L, null), (b.Status, b.UnitsUsed, b.EndedAt));
             Assert.Equal(AgentTaskStatus.Failed, (await db.AgentTasks.AsNoTracking().SingleAsync(t => t.Id == tasks[0])).Status);
         }
 
-        // the unit is usable and the next completion claims the pair's fee again (the unique partial index on pair_key is free)
+        // the unit is usable and the next completion completes the package again
         Assert.True((await host.ClientFor(client).PostAsync($"/api/v1/bookings/{package}/tasks", TaskFx.Json(new { input = Reopen.Input }))).IsSuccessStatusCode);
         Assert.Equal(1, await Reopen.Complete(host));
         await using var after = NewDb();
-        Assert.Single(await after.LedgerEntries.AsNoTracking().Where(l => l.AccessId == package && l.Kind == LedgerKind.PlatformFee).ToListAsync());
-    }
-
-    [Fact]
-    public async Task A_payout_row_of_any_status_or_a_payout_entry_blocks_the_reopening()
-    {
-        foreach (var (status, entry) in new[] { (PayoutStatus.Sent, true), (PayoutStatus.Pending, false) })
-        {
-            var client = AgentApiFx.NewUser();
-            var (package, _) = await Reopen.Ordered(host, client, Slug, Offer);
-            await Reopen.Complete(host);
-            long payout;
-            await using (var db = NewDb()) payout = (await db.Accesses.AsNoTracking().SingleAsync(b => b.Id == package)).PayoutMinor!.Value;
-            await host.Seed(db =>
-            {
-                db.Payouts.Add(new Payout { Id = Guid.NewGuid(), AccessId = package, AgentId = host.Agent, AmountMinor = payout, Status = status, ProviderRef = "demo-ref", CreatedAt = host.Clock.GetUtcNow() });
-                if (entry) db.LedgerEntries.Add(new LedgerEntry { Id = Guid.NewGuid(), AccessId = package, Kind = LedgerKind.PractitionerPayout, AmountMinor = payout, CreatedAt = host.Clock.GetUtcNow() });
-            });
-
-            await Reopen.FailAll(host, client);
-
-            await using var check = NewDb();
-            var b = await check.Accesses.AsNoTracking().SingleAsync(x => x.Id == package);
-            Assert.Equal((AccessStatus.Completed, 0L, payout), (b.Status, b.UnitsUsed, b.PayoutMinor));
-            Assert.Single(await check.LedgerEntries.AsNoTracking().Where(l => l.AccessId == package && l.Kind == LedgerKind.PlatformFee).ToListAsync());
-        }
+        Assert.Equal(AccessStatus.Completed, (await after.Accesses.AsNoTracking().SingleAsync(b => b.Id == package)).Status);
     }
 
     [Fact]
@@ -112,8 +85,7 @@ public class PackageReopeningIntegrationTests : IAsyncLifetime
 
             await using var db = NewDb();
             var b = await db.Accesses.AsNoTracking().SingleAsync(x => x.Id == package);
-            Assert.True((b.Status, b.UnitsUsed, b.FeeMinor) == (AccessStatus.Confirmed, 0L, null), $"round {round}: {b.Status}, used {b.UnitsUsed}, fee {b.FeeMinor}");
-            Assert.Empty(await db.LedgerEntries.AsNoTracking().Where(l => l.AccessId == package && l.Kind == LedgerKind.PlatformFee).ToListAsync());
+            Assert.True((b.Status, b.UnitsUsed) == (AccessStatus.Confirmed, 0L), $"round {round}: {b.Status}, used {b.UnitsUsed}");
         }
     }
 }

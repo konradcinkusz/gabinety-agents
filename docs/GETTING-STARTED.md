@@ -224,7 +224,7 @@ curl -sN localhost:3000/v1/chat/completions -H "Authorization: Bearer $KEY" -H '
 1. As the client, buy and pay a package of 5 tasks and order one task (a claim is allowed on an active package and on a completed one until its end plus 72 hours).
 2. `/moje/dostepy/<id>`: "Zgłoś reklamację", "Opis reklamacji", "Wyślij zgłoszenie".
 3. Sign in as `demo-admin`, `/admin/spory` ("Reklamacje"): find the booking id, "Rozstrzygnij", "Zwróć klientowi część", "Kwota zwrotu w zł", "Notatka", "Przejdź do potwierdzenia", "Potwierdź rozstrzygnięcie".
-4. `/admin/ksiega`: the ledger (download as CSV). For a 250,00 zł package refunded 100,00 zł: `ClientCharge` 25000, `Refund` 10000, `PlatformFee` 2250, `PractitionerPayout` 12750 (grosz). The payout row appears after Booking's payout job (every 60 s) has run; J6 waits up to 150 s for it. `/admin/opinie` is the review-moderation list.
+4. `/admin/ksiega`: the ledger (download as CSV). For a 250,00 zł package refunded 100,00 zł: `ClientCharge` 25000 and `Refund` 10000 (grosz); no fee and no payout rows (E-03). `/admin/opinie` is the review-moderation list.
 
 ### J7 A foreign origin is refused
 Automated only: the sign-in POST to the web origin with a foreign `Origin` header, or `Sec-Fetch-Site: cross-site`, gets `403` with code `cross_site_request` and creates nothing. Run `pnpm --dir tests/e2e test -- --grep J7`.

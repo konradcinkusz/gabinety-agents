@@ -182,12 +182,12 @@ public class HomePageTests : BunitContext
     {
         var cut = Open();
         var details = cut.FindAll("details");
-        Assert.Equal(["Kiedy płacę?", "Czy mogę zrezygnować z pakietu?", "Ile płacę platformie?", "Co, jeśli agent nie zrobił tego, co obiecał?"],
+        Assert.Equal(["Kiedy płacę?", "Czy mogę zrezygnować z pakietu?", "Ile płacę?", "Co, jeśli agent nie zrobił tego, co obiecał?"],
             details.Select(d => d.QuerySelector("summary")!.TextContent));
         Assert.Contains("Płacisz z góry", details[0].TextContent);
         Assert.Contains("przed pierwszym użyciem", details[1].TextContent);
         Assert.Contains("pełny zwrot", details[1].TextContent);
-        Assert.Contains("pierwszego pakietu", details[2].TextContent);
+        Assert.Contains("bez dodatkowych opłat", details[2].TextContent);
         Assert.Equal("/cennik", details[2].QuerySelector("a")!.GetAttribute("href"));
         Assert.Contains("72 godzin", details[3].TextContent);
         Assert.DoesNotContain("zł", string.Concat(details.Select(d => d.TextContent))); // no amount of CONTRACTS section 9 on the page

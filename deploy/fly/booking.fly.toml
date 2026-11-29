@@ -22,11 +22,10 @@ primary_region = "fra"
   Identity__Audience = "gabinety"
   Backend__Directory = "http://gabinety-directory-staging.internal:8080"
   Site__BaseUrl = "https://<web-public-host>"
-  # Stripe (T-09.05, ADR proposal 0011). The host refuses to start without both Stripe secrets below, and the deploy refuses to run without them (deploy/secrets.map: required).
+  # Stripe (T-09.05, ADR proposal 0014: the platform is the seller, the charge is made on the platform's own Stripe account). The host refuses to start without both Stripe secrets below, and the deploy refuses to run without them (deploy/secrets.map: required).
   Payments__Provider = "Stripe"
   # Notifications__Provider is NOT set here on purpose: the code default is Log and the deploy stages Smtp (a secret) only when NOTIFICATIONS_SMTP_HOST and NOTIFICATIONS_SMTP_FROM
   # are set (deploy/secrets.map). Log outside the fake profile is announced at startup and as email: Degraded in /health/details; it never claims delivery.
-  # Billing__FirstConsultationFeeBps is the owner's constant (CONTRACTS 9, D-17): not set here, the code default applies.
   # The agent platform (D-03, docs/operations/AGENT-API.md). Agents__Provider is Http when deployed (Fake is the fake profile's: a deployed host without the setting still starts but cannot
   # serve /v1 or run a task). The address is the platform's root WITHOUT /v1 (the host adds /v1/chat/completions); the owner fills the placeholder. The key is a secret (below).
   Agents__Provider = "Http"

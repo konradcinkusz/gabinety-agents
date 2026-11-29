@@ -1,37 +1,23 @@
-# Zmiany potrzebne przed prawdziwymi płatnościami (agenci AI)
+# Co usunięto przed prawdziwymi płatnościami (E-03)
 
-Krótki opis, nie plan wykonawczy. To jest zadanie E-03 z `docs/agentic/PLAN.md` i wymaga nowej decyzji ADR, która zastąpi propozycję 0011 (`docs/adr-proposals/0011-payment-provider-stripe-connect.md`). Dziś płatności działają tylko jako płatność próbna w profilu `fake`; adapter Stripe istnieje, ale **żadne żądanie nie dotarło do Stripe** (`docs/operations/PAYMENTS-GO-LIVE.md`).
+Zadanie E-03 z `docs/agentic/PLAN.md`, decyzja: [ADR proposal 0014](../adr-proposals/0014-platform-is-the-merchant.md) (zastępuje 0011). **Sprzedawcą jest platforma**: klient płaci platformie, nie ma wypłat dla dostawców, kont połączonych ani prowizji. Płatność działa jako płatność próbna w profilu `fake`; adapter Stripe płaci na konto platformy, ale **żadne żądanie nie dotarło do Stripe** (`PAYMENTS-GO-LIVE.md`).
 
-## Co się zmienia w modelu
+## Co usunięto
 
-Propozycja 0011 zakłada marketplace: klient płaci, a platforma po terminie przelewa pieniądze **dostawcy** (Stripe Connect, osobne obciążenia i przelewy, prowizja platformy, konta połączone dostawców). W wersji agentowej **sprzedawcą jest platforma**: klient kupuje dostęp do agentów od platformy, a dostawca agenta jest jej partnerem technicznym, nie stroną transakcji z klientem. Wynika z tego, że wypłaty dla dostawców i konta połączone przestają być potrzebne.
+- wypłaty: encja i tabela `Payout`, `PayoutJob`, `PayoutDueAt`, `PayoutMinor`, wpisy księgi `PractitionerPayout` i `PayoutReversal`, powiadomienie `PayoutSent`, `PayoutAsync` w `IPaymentProvider`;
+- prowizja: `Fees`, `FeeHook` i `MoneyReopening`, `FeeMinor`, wpisy `PlatformFee`, kolumna `ledger_entries.pair_key`, stawka `Billing:FirstConsultationFeeBps`, `RefundPolicy.Settle` (zastąpione przez `RefundFor`: tylko kwota zwrotu);
+- konta połączone: `PaymentAccount`, `PaymentAccountFeature` (`/api/v1/me/payments/account`, `.../onboarding`), `IConnectedAccountProvider`, onboarding w Stripe, `RequiresAgentAccount`, warunek zakupu i kod `practitioner_payments_not_ready`, strony `/panel-agenta/platnosci` i `/practitioner/payments`, `AgentSchedulingClient`, krok i baner płatności w panelu dostawcy;
+- w adapterze Stripe: konta, linki, przelewy i `transfer_group`; płatność idzie na konto platformy;
+- widoki: `fee` i `payout` w widoku dostępu, przykład prowizji na `/cennik`, rodzaje księgi prowizji i wypłaty w `/admin/ksiega`.
 
-## Do usunięcia (E-03)
+## Co zostaje
 
-Nazwy z kodu `src/Gabinety.Booking`, które dziś obsługują wypłaty i konta połączone:
-
-- wypłaty: encja i tabela `Payout` (`Features/Payouts`), `PayoutJob` (`Jobs/Payout`), pole terminu wypłaty w zakupie (`PayoutDueAt`, dziś `EndUtc + 72 h`), wpisy księgi `PractitionerPayout`;
-- prowizja: `FeeHook`, `PairKey` (reguła „jedna prowizja na parę klient i dostawca”), wpisy `PlatformFee`, ustawienie `Billing__FirstConsultationFeeBps`, `Fees` w `Gabinety.Billing`;
-- konta połączone: `PaymentAccount`, `PaymentAccountFeature`, `IConnectedAccountProvider` i jego implementacje (Stripe, Mock), strona rejestracji konta wypłat w panelu dostawcy (`PaymentsLanding`, `/practitioner/payments`), warunek zakupu `practitioner_payments_not_ready` (w `CreateAccessFeature`, w kontraktach i w tekstach strony) oraz stan konta płatności w profilu dostawcy;
-- w adapterze Stripe: obciążenia na koncie dostawcy i przelewy (`transfers`) zamiast zwykłego obciążenia konta platformy; zdarzenia i uprawnienia klucza ograniczonego (Transfers, Accounts, Account Links) przestają być potrzebne, zostają płatność, zwrot i webhook.
-
-Do przemyślenia razem z usunięciem (nie zakładam rozwiązania):
-
-- **Księga i raport administratora** (`/admin/ksiega`, eksport CSV): wpisy `ClientCharge` i `Refund` zostają, `PlatformFee` i `PractitionerPayout` znikają; J6 sprawdza dziś arytmetykę z wypłatą (cena 25000, zwrot 10000, prowizja 2250, wypłata 12750) i trzeba ją przepisać.
-- **Reklamacja i zwrot częściowy**: dziś administrator rozstrzyga reklamację zwrotem; po zmianie zwrot jest wyłącznie zwrotem środków klientowi, bez skutków dla wypłaty.
-- **Rozliczenie z dostawcami agentów**: poza tą aplikacją (umowa z platformą agentów); aplikacja nie liczy już należności dostawców.
-- **Istniejące dane**: migracja usuwająca tabele i kolumny wypłat (nowa migracja EF Core, nie edycja starych) oraz sprawdzenie, że żaden zakup nie ma wyznaczonej, niewypłaconej kwoty.
-- **Stan `Resolved`**: `PayoutJob` wypłaca rozstrzygnięty zakup od chwili rozstrzygnięcia (`ResolvedAt`); po usunięciu wypłat rozstrzygnięcia `release`, `refund_full` i `refund_partial` (`AdminDisputesFeature`) zostają, ale tylko jako decyzja o zwrocie.
+`IPaymentProvider` (płatność, zwrot, webhook), Mock w profilu `fake`, Stripe Checkout na koncie platformy, webhooki, zwroty pełne i częściowe, reklamacje i ich rozstrzyganie (`refund_full`, `refund_partial`, `release` jako zamknięcie reklamacji bez zwrotu), księga `ClientCharge` i `Refund` z eksportem CSV, reguła „pełny zwrot tylko przed pierwszym użyciem”, pary klient i agent dla moderacji opinii (`pair-counts`, `/admin/podejrzane`; klucz `pairKey` w ich odpowiedzi bez zmian).
 
 ## Do ustalenia przez właściciela (poza zakresem kodu)
 
-Poniższe to pytania, nie rozstrzygnięcia i nie porady prawne; wykonawca ich nie weryfikował.
+Pytania, nie rozstrzygnięcia i nie porady prawne: podmiot sprzedający, faktury i podatek; skutki podatkowe i prawne przyjmowania płatności przez platformę (księgowy, prawnik); regulamin i polityka prywatności (`DO WERYFIKACJI PRAWNEJ`); warunki umowy z platformą agentów i rozliczenie z dostawcami poza aplikacją; zasady reklamacji wobec konsumenta; konto Stripe i tryb testowy według `PAYMENTS-GO-LIVE.md`.
 
-- Podmiot sprzedający (spółka właściciela), faktury i podatek od sprzedaży dostępu cyfrowego, regulamin i polityka prywatności (`<!-- DO WERYFIKACJI PRAWNEJ -->` w `Content/Legal/*.md` pozostaje do czasu przeglądu prawnika).
-- Warunki umowy z platformą agentów i cennik jej wywołań (koszt tokenów i zadań wobec ceny pakietów).
-- Zasady reklamacji wobec klienta jako konsumenta (okno `EndUtc + 72 h` jest decyzją produktową, nie prawną).
-- Konto Stripe i tryb testowy według `PAYMENTS-GO-LIVE.md`; kroki dotyczące Connect z tego dokumentu zostaną niepotrzebne.
+## Migracja
 
-## Co zostaje bez zmian
-
-`IPaymentProvider` (płatność, zwrot, webhook), płatność próbna w profilu `fake`, stany pakietu i ich przejścia, reguła „pełny zwrot tylko przed pierwszym użyciem”, plakietka „Agent AI”, klucze API i API `/v1`.
+`E-03_DropPayouts` (Booking) **usuwa dane**: tabele `payouts` i `practitioner_payment_accounts`, kolumny `bookings.fee_minor`, `payout_minor`, `payout_due_at`, `ledger_entries.pair_key`, wiersze księgi trzech usuniętych rodzajów i powiadomienia `PayoutSent`. `Down` odtwarza tylko puste tabele i kolumny. Kolejność: najpierw wdrożyć kod, który już ich nie czyta, potem migracja.

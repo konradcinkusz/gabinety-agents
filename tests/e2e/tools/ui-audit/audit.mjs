@@ -51,7 +51,6 @@ const ROLE_ROUTES = {
     { id: "gabinet-programisty-profil", path: "/panel-agenta/profil" },
     { id: "gabinet-programisty-oferty", path: "/panel-agenta/oferty" },
     { id: "gabinet-programisty-dostepnosc", path: "/panel-agenta/dostepnosc", dark: true },
-    { id: "gabinet-programisty-platnosci", path: "/panel-agenta/platnosci", shots: "desktop" },
     { id: "moje-rezerwacje-practitioner", path: "/moje/dostepy?role=practitioner" },
     { id: "konto", path: "/konto", shots: "none" },
     { id: "booking-detail-practitioner", path: "/moje/dostepy/{practitionerBooking}?role=practitioner" },

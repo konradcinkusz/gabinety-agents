@@ -40,9 +40,6 @@ public sealed class Access
     public bool BriefAiAssisted { get; set; }
     public string? MeetingUrlSnapshot { get; set; }
     public DateTimeOffset? HoldExpiresAt { get; set; }
-    public long? FeeMinor { get; set; }
-    public long? PayoutMinor { get; set; }
-    public DateTimeOffset? PayoutDueAt { get; set; }
     public Guid IdempotencyKey { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? ConfirmedAt { get; set; }
@@ -86,9 +83,6 @@ sealed class AccessConfiguration : IEntityTypeConfiguration<Access>
         b.Property(x => x.BriefAiAssisted).HasColumnName("brief_ai_assisted");
         b.Property(x => x.MeetingUrlSnapshot).HasColumnName("meeting_url_snapshot").HasMaxLength(300);
         b.Property(x => x.HoldExpiresAt).HasColumnName("hold_expires_at");
-        b.Property(x => x.FeeMinor).HasColumnName("fee_minor");
-        b.Property(x => x.PayoutMinor).HasColumnName("payout_minor");
-        b.Property(x => x.PayoutDueAt).HasColumnName("payout_due_at");
         b.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key");
         b.Property(x => x.CreatedAt).HasColumnName("created_at");
         b.Property(x => x.ConfirmedAt).HasColumnName("confirmed_at");

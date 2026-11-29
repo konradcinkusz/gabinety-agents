@@ -102,7 +102,7 @@ public class PaymentWebhookIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_migration_applies_and_a_second_PlatformFee_for_one_pair_is_refused_by_the_partial_unique_index()
+    public async Task The_migrations_apply_and_the_pair_key_index_of_the_removed_platform_fee_is_gone()
     {
         await using var c = new NpgsqlConnection(cs);
         await c.OpenAsync();
@@ -121,20 +121,6 @@ public class PaymentWebhookIntegrationTests : IAsyncLifetime
         Assert.Equal(["provider", "event_id"], await Rows(
             "select a.attname from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey) " +
             "where i.indrelid = 'webhook_events'::regclass and i.indisprimary order by array_position(i.indkey::int2[], a.attnum)"));
-        var index = Assert.Single(await Rows("select indexdef from pg_indexes where tablename = 'ledger_entries' and indexdef like 'CREATE UNIQUE%' and indexdef like '%pair_key%'"));
-        Assert.Contains("pair_key", index);
-        Assert.Contains("PlatformFee", index);
-
-        await using var db = Db();
-        LedgerEntryOf(db, LedgerKind.PlatformFee, "demo-a:demo-p");
-        await db.SaveChangesAsync();
-        LedgerEntryOf(db, LedgerKind.ClientCharge, null); LedgerEntryOf(db, LedgerKind.ClientCharge, null); // not covered by the index
-        await db.SaveChangesAsync();
-        LedgerEntryOf(db, LedgerKind.PlatformFee, "demo-a:demo-p");
-        var e = await Assert.ThrowsAnyAsync<DbUpdateException>(() => db.SaveChangesAsync());
-        Assert.Equal("23505", ((PostgresException)e.InnerException!).SqlState);
+        Assert.Empty(await Rows("select indexdef from pg_indexes where tablename = 'ledger_entries' and indexdef like '%pair_key%'")); // E-03: the platform fee and its pair key are gone
     }
-
-    static void LedgerEntryOf(AccessDbContext db, LedgerKind kind, string? pair) =>
-        db.LedgerEntries.Add(new() { Id = Guid.NewGuid(), AccessId = Guid.NewGuid(), Kind = kind, AmountMinor = 1, PairKey = pair, CreatedAt = DateTimeOffset.UnixEpoch });
 }

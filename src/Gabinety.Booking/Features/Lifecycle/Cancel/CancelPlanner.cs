@@ -29,7 +29,7 @@ public static class CancelPlanner
     {
         if (!AccessStateMachine.Next(b.Status, TriggerFor(byClient), b.StartUtc, now).Allowed || !TimeRuleAllows(b, byClient, now)) return null;
         var money = byClient ? MoneyEvent.ClientCancelledEarly : MoneyEvent.PractitionerCancelled; // the client's cancel is always a full refund (A-03)
-        var refund = RefundPolicy.Settle(money, Money.Pln(b.PriceMinor), rateBps: 0, pairAlreadyCharged: true).Refund.Minor;
+        var refund = RefundPolicy.RefundFor(money, Money.Pln(b.PriceMinor)).Minor;
         var kind = refund <= 0 ? CancelOutcomeKind.NoRefund : refund >= b.PriceMinor ? CancelOutcomeKind.FullRefund : CancelOutcomeKind.Partial;
         return new(refund, byClient ? RefundReason.ClientCancelledEarly : RefundReason.PractitionerCancelled, kind);
     }

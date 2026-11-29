@@ -89,50 +89,31 @@ public class NextStepsTests
     static PackagePrivateDto Offer(bool active) => new(Guid.NewGuid(), "Oferta", "", 30, new MoneyDto(10000, "PLN"), "code-review", [], active, null, "Tasks", 1);
 
     [Fact]
-    public void The_order_is_verification_offers_payments_and_the_first_open_one_is_next()
+    public void The_order_is_verification_then_offers_and_the_first_open_one_is_next()
     {
-        var steps = NextSteps.Build(Profile("Draft"), [], PaymentsState.None);
-        Assert.Equal(["Weryfikacja profilu", "Pakiety", "Płatności"], steps.Select(s => s.Title));
+        var steps = NextSteps.Build(Profile("Draft"), []);
+        Assert.Equal(["Weryfikacja profilu", "Pakiety"], steps.Select(s => s.Title));
         Assert.DoesNotContain(steps, s => s.Key == "availability"); // C-04: an agent is always available
         Assert.Equal("verification", NextSteps.Next(steps)!.Key);
-        steps = NextSteps.Build(Profile("Approved"), [], PaymentsState.None);
+        steps = NextSteps.Build(Profile("Approved"), []);
         Assert.Equal("offers", NextSteps.Next(steps)!.Key);
-        steps = NextSteps.Build(Profile("Approved"), [Offer(true)], PaymentsState.Pending);
-        Assert.Equal("payments", NextSteps.Next(steps)!.Key);
-        steps = NextSteps.Build(Profile("Approved"), [Offer(true)], PaymentsState.Ready);
+        steps = NextSteps.Build(Profile("Approved"), [Offer(true)]);
         Assert.Null(NextSteps.Next(steps));
     }
 
     [Fact]
     public void An_inactive_offer_is_not_done()
     {
-        var steps = NextSteps.Build(Profile("Approved"), [Offer(false)], PaymentsState.Ready);
+        var steps = NextSteps.Build(Profile("Approved"), [Offer(false)]);
         Assert.False(steps[1].Done);
     }
 
     [Fact]
-    public void The_demo_provider_needs_nothing_and_an_unreadable_answer_is_never_the_next_step()
+    public void There_is_no_payments_step_for_the_provider_the_platform_is_the_seller()
     {
-        var demo = NextSteps.Build(Profile("Approved"), [Offer(true)], PaymentsState.NotApplicable);
-        Assert.True(demo[2].Done);
-        var unknown = NextSteps.Build(Profile("Approved"), [Offer(true)], PaymentsState.Unknown);
-        Assert.False(unknown[2].Done);
-        Assert.Null(NextSteps.Next(unknown));
-    }
-
-    [Theory]
-    [InlineData(PaymentsState.None, true)] [InlineData(PaymentsState.Pending, true)] [InlineData(PaymentsState.Ready, false)] [InlineData(PaymentsState.NotApplicable, false)] [InlineData(PaymentsState.Unknown, false)]
-    public void The_banner_shows_only_for_a_real_provider_whose_account_is_not_ready(PaymentsState state, bool banner) => Assert.Equal(banner, NextSteps.ShowPaymentsBanner(state));
-
-    [Fact]
-    public void The_provider_answer_maps_to_a_state_and_a_404_means_the_demo_provider()
-    {
-        Assert.Equal(PaymentsState.Ready, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Ok(new("Stripe", "ready"))));
-        Assert.Equal(PaymentsState.Pending, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Ok(new("Stripe", "pending"))));
-        Assert.Equal(PaymentsState.None, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Ok(new("Stripe", "none"))));
-        Assert.Equal(PaymentsState.NotApplicable, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Fail(404, "not_found")));
-        Assert.Equal(PaymentsState.Unknown, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Fail(503, "dependency_unavailable")));
-        Assert.Equal(PaymentsState.Unknown, NextSteps.PaymentsOf(ApiResult<PaymentAccountDto>.Fail(ApiFailure.NoAnswer)));
+        var steps = NextSteps.Build(Profile("Approved"), [Offer(true)]);
+        Assert.Equal(["verification", "offers"], steps.Select(x => x.Key));
+        Assert.Null(NextSteps.Next(steps));
     }
 }
 
@@ -186,37 +167,4 @@ public class FormValuesTests
     [Fact] public void A_checkbox_group_drops_blanks_and_repeats_and_is_bounded() => Assert.Equal(["a", "b"], Form(("t", ["a", " ", "b", "a"])).All("t"));
 
     [Fact] public void A_hostile_group_is_cut_at_the_limit() => Assert.Equal(3, Form(("t", Enumerable.Range(0, 100).Select(i => $"v{i}").ToArray())).All("t", 3).Count);
-}
-
-public class PaymentsViewTests
-{
-    [Fact]
-    public void The_status_words_are_ready_and_needs_work_and_only_a_real_unfinished_account_has_an_action()
-    {
-        Assert.Equal("Gotowe", PaymentsView.Label(PaymentsState.Ready));
-        Assert.Equal("Wymaga uzupełnienia", PaymentsView.Label(PaymentsState.Pending));
-        Assert.Equal("Rozpocznij konfigurację płatności", PaymentsView.Action(PaymentsState.None));
-        Assert.Equal("Dokończ konfigurację płatności", PaymentsView.Action(PaymentsState.Pending));
-        Assert.Null(PaymentsView.Action(PaymentsState.Ready));
-        Assert.Null(PaymentsView.Action(PaymentsState.NotApplicable));
-        Assert.Null(PaymentsView.Action(PaymentsState.Unknown));
-    }
-
-    [Theory]
-    [InlineData(PaymentsState.Ready, "success")] [InlineData(PaymentsState.Pending, "warning")] [InlineData(PaymentsState.None, "neutral")]
-    [InlineData(PaymentsState.NotApplicable, "neutral")] [InlineData(PaymentsState.Unknown, "neutral")]
-    public void The_status_badge_kind_is_success_for_ready_warning_for_pending_and_neutral_otherwise(PaymentsState state, string kind) => Assert.Equal(kind, PaymentsView.Kind(state));
-
-    [Theory]
-    [InlineData("https://connect.stripe.com/setup/e/acct_1/abc", true)] [InlineData("http://connect.stripe.com/x", false)] [InlineData("javascript:alert(1)", false)] [InlineData("data:text/html,x", false)]
-    [InlineData("//evil.example/x", false)] [InlineData("/panel-agenta", false)] [InlineData("https://user:pw@connect.stripe.com/x", false)] [InlineData("", false)] [InlineData(null, false)]
-    public void Only_an_absolute_https_link_without_credentials_is_followed(string? url, bool ok) => Assert.Equal(ok, PaymentsView.IsFollowable(url));
-}
-
-public class ProfileStatusTests
-{
-    [Theory]
-    [InlineData("Draft", "Szkic", "neutral")] [InlineData("Submitted", "Czeka na weryfikację", "warning")] [InlineData("Approved", "Zatwierdzony", "success")]
-    [InlineData("Rejected", "Odrzucony", "danger")] [InlineData("Suspended", "Zawieszony", "danger")] [InlineData("Surprise", "Status nieznany", "neutral")]
-    public void A_status_has_the_label_the_journeys_read_and_a_kind(string status, string label, string kind) => Assert.Equal((label, kind), (ProfileStatus.Label(status), ProfileStatus.Kind(status)));
 }

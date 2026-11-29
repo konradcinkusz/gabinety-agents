@@ -4,14 +4,14 @@ import { resetAndReseed } from "../harness/demo-data";
 import { expectNoSeriousA11yViolations } from "../harness/a11y";
 import { AdminDisputesPage, BookingDetailPage } from "../harness/pages-bookings";
 import {
-  actorContext, addDays, addOffering, bookAndPay, day, feeOf, getBooking, ledgerDownload, ledgerRows, type LedgerRow, orderTask, publicProfile, registerDemoUser, uniqueDemoName,
+  actorContext, addDays, addOffering, bookAndPay, day, getBooking, ledgerDownload, ledgerRows, type LedgerRow, orderTask, publicProfile, registerDemoUser, uniqueDemoName,
 } from "../harness/booking-support";
 
 // J6 (SPEC 10, D-02): a claim ("reklamacja") is made on a used package, an administrator resolves it with a partial refund, the ledger CSV shows the entries.
-// The numbers are CONTRACTS 9.1 (T-08.05): price 25000, refund 10000, kept 15000, fee (15000 * 1500 + 5000) / 10000 = 2250, payout 12750.
-// A fresh client and an own 25000 five-task package make the figures independent of the seeded catalogue and of the "one fee per pair" rule. The package has units left, so the
+// The platform is the seller (E-03): price 25000, refund 10000. The ledger has the client's charge and the refund and nothing else: no fee, no payout.
+// A fresh client and an own 25000 five-task package make the figures independent of the seeded catalogue. The package has units left, so the
 // auto-complete job never touches it while the claim is made; a claim is allowed on an active package until its end + 72 h (A-03), so no business time has to pass.
-const PRICE = 25000, REFUND = 10000, KEPT = PRICE - REFUND, FEE = 2250, PAYOUT = KEPT - FEE;
+const PRICE = 25000, REFUND = 10000;
 
 test.describe("J6 claim and partial refund", () => {
   test.describe.configure({ retries: 0 });
@@ -32,14 +32,8 @@ test.describe("J6 claim and partial refund", () => {
     if (process.env.E2E_RESEED === "1" && !failed) await resetAndReseed();
   });
 
-  test("the arithmetic of CONTRACTS 9.1 holds for the journey's figures", () => {
-    expect(feeOf(KEPT)).toBe(FEE);
-    expect(PAYOUT).toBe(12750);
-    for (const [price, fee] of [[25000, 3750], [33333, 5000], [5000, 750], [1, 0], [150000, 22500]]) expect(feeOf(price)).toBe(fee); // CONTRACTS 9.1 vectors
-  });
-
   test("claim, partial refund by the administrator, ledger CSV", async ({ page, context, browser, clock }) => {
-    test.setTimeout(4 * 60_000); // includes the payout job, which runs every 60 s
+    test.setTimeout(2 * 60_000);
 
     // set-up: the agent's provider adds a five-task package at 25000, a fresh client buys and pays it and orders one task
     const profile = await publicProfile("demo-dariusz-fikcyjny");
@@ -82,29 +76,18 @@ test.describe("J6 claim and partial refund", () => {
       expect(view.status).toBe("Resolved");
       expect(view.payment.status).toBe("PartiallyRefunded");
       expect(view.payment.refunded.amountMinor).toBe(REFUND);
-      expect(view.fee?.amountMinor).toBe(FEE);
-      expect(view.payout?.amountMinor).toBe(PAYOUT);
+      expect(view).not.toHaveProperty("fee"); // E-03: no fee and no payout in the view
+      expect(view).not.toHaveProperty("payout");
 
-      // the ledger CSV (T-04.08b): our booking's rows only, in a period that covers the moved clock; the payout row comes from the payout job
+      // the ledger CSV (T-04.08b): our booking's rows only, in a period that covers the moved clock
       const from = day(addDays(now, -1));
       const to = day(addDays(new Date((await clock.read()).now), 1));
-      let rows: LedgerRow[] = [];
-      let last = "no answer yet";
-      await expect
-        .poll(
-          async () => {
-            const r = await ledgerRows(admin, from, to, [b.id]);
-            if ("rows" in r) { rows = r.rows; last = "200"; } else last = `${r.status} ${r.code}`;
-            return rows.some((x) => x.kind === "PractitionerPayout");
-          },
-          { timeout: 150_000, intervals: [5_000], message: "payout job writes PractitionerPayout" },
-        )
-        .toBe(true)
-        .catch((e) => { throw new Error(`${e.message} (last ledger answer: ${last}; rows: ${rows.map((x) => x.kind).join(",")})`); });
-      const byKind = Object.fromEntries(rows.map((r) => [r.kind, r.amountMinor]));
-      expect(byKind).toEqual({ ClientCharge: PRICE, Refund: REFUND, PlatformFee: FEE, PractitionerPayout: PAYOUT });
-      expect(rows).toHaveLength(4); // one row each, no PayoutReversal
-      expect(byKind.ClientCharge - byKind.Refund).toBe(byKind.PlatformFee + byKind.PractitionerPayout); // kept = fee + payout
+      const r = await ledgerRows(admin, from, to, [b.id]);
+      if (!("rows" in r)) throw new Error(`ledger answer: ${r.status} ${r.code}`);
+      const rows: LedgerRow[] = r.rows;
+      const byKind = Object.fromEntries(rows.map((x) => [x.kind, x.amountMinor]));
+      expect(byKind).toEqual({ ClientCharge: PRICE, Refund: REFUND });
+      expect(rows).toHaveLength(2); // one row each: no fee, no payout
 
       // the download route of the page (streams the same CSV to the browser): 200, text/csv, an attachment with the period in its name, the contract's header
       const dl = await ledgerDownload(admin, from, to);

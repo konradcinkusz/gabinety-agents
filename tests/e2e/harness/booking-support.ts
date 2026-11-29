@@ -7,7 +7,7 @@ import { fetchRetrying, json } from "./http";
 /**
  * Helpers shared by the money journeys (J5, J6, J7): set-up straight at the services with the signed-in user's token, so a journey drives only the screen it is about
  * (cancel, dispute, resolve) through the UI. Every name is in the `demo-` namespace and unique per call, so journeys (and parallel CI sessions) do not
- * share rows, and the "one fee per client and practitioner pair" rule (CONTRACTS 9.1) always starts fresh. Nothing here logs a body or a token.
+ * share rows, always starts fresh. Nothing here logs a body or a token.
  */
 
 export const uniqueDemoName = (tag: string): string => `demo-${tag}-${randomUUID().slice(0, 8)}`;
@@ -128,8 +128,6 @@ export interface BookingViewDto {
   endUtc: string;
   price: { amountMinor: number };
   payment: { status: string; refunded: { amountMinor: number } };
-  fee?: { amountMinor: number } | null;
-  payout?: { amountMinor: number } | null;
   kind: "Tasks" | "Chat";
   unitsTotal: number;
   unitsUsed: number;
@@ -143,10 +141,6 @@ export async function getBooking(ctx: BrowserContext, id: string): Promise<Booki
   expect(res.status(), "get booking").toBe(200);
   return (await res.json()) as BookingViewDto;
 }
-
-/** CONTRACTS 9.1, written out again here on purpose: the oracle for the journeys' numbers, not a call into the product's code. */
-export const FEE_BPS = 1500;
-export const feeOf = (kept: number): number => Math.floor((kept * FEE_BPS + 5000) / 10000);
 
 export interface LedgerRow { bookingId: string; kind: string; amountMinor: number }
 

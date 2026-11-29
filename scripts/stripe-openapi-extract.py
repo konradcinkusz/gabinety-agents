@@ -38,9 +38,9 @@ def request_fields(path):
 
 result = {
     "specVersion": spec["info"]["version"],
-    "requests": {p: request_fields(p) for p in ["/v1/checkout/sessions", "/v1/refunds", "/v1/transfers", "/v1/accounts", "/v1/account_links"]},
-    "objects": {n: sorted(comp[n]["properties"].keys()) for n in ["checkout.session", "refund", "transfer", "account", "account_link", "event"]},
-    "events": sorted(e for e in {x for x in json.dumps(spec).split('"')} if e.startswith(("checkout.session.", "refund.", "account.updated"))),
+    "requests": {p: request_fields(p) for p in ["/v1/checkout/sessions", "/v1/refunds"]},
+    "objects": {n: sorted(comp[n]["properties"].keys()) for n in ["checkout.session", "refund", "event"]},
+    "events": sorted(e for e in {x for x in json.dumps(spec).split('"')} if e.startswith(("checkout.session.", "refund."))),
 }
 json.dump(result, open("tests/Gabinety.Booking.Tests/Payments/Stripe/Fixtures/openapi-fields.json", "w"), indent=1)
 print(result["specVersion"], {k: len(v) for k, v in result["requests"].items()})

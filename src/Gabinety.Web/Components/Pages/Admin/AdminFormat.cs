@@ -70,8 +70,7 @@ public static class AdminFormat
 
     public static string LedgerKind(string? kind) => kind switch
     {
-        "ClientCharge" => PlAdmin.Ledger.KindClientCharge, "Refund" => PlAdmin.Ledger.KindRefund, "PlatformFee" => PlAdmin.Ledger.KindPlatformFee,
-        "PractitionerPayout" => PlAdmin.Ledger.KindAgentPayout, "PayoutReversal" => PlAdmin.Ledger.KindPayoutReversal, _ => PlAdmin.Ledger.KindUnknown,
+        "ClientCharge" => PlAdmin.Ledger.KindClientCharge, "Refund" => PlAdmin.Ledger.KindRefund, _ => PlAdmin.Ledger.KindUnknown,
     };
 
     /// <summary>Only an http(s) address is ever a link (a portfolio address is user text).</summary>

@@ -135,7 +135,6 @@ public class StripeWebhookTests
     [InlineData("event.refund.created.pending")]                // not succeeded yet
     [InlineData("event.refund.created.no-metadata")]            // a refund made in the Dashboard is not Booking's to record
     [InlineData("event.refund.failed")]
-    [InlineData("event.account.updated")]
     [InlineData("event.payment_intent.succeeded")]              // the session event is the one Booking uses; this would count a payment twice
     public void Every_other_event_is_Unknown_and_keeps_its_event_id_so_it_is_recorded_as_Ignored(string fixture)
     {

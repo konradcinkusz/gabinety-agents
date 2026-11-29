@@ -56,20 +56,3 @@ public sealed class AgentClient(HttpClient http, VisitorAddressAccessor visitor,
 
     public Task<ApiResult<Unit>> ActivatePackageAsync(Guid id, CancellationToken ct = default) => Write<Unit>(HttpMethod.Post, $"{Me}/offerings/{id}/activate", null, ct);
 }
-
-/// <summary>Booking, the provider's payments account (PAYMENTS-GO-LIVE).</summary>
-public sealed class AgentSchedulingClient(HttpClient http, VisitorAddressAccessor visitor, IAccessTokenSource tokens) : ApiClient(http, visitor)
-{
-    /// <summary>The slug of the agent whose payment account the calls are about (E-04: the account is per agent); null for a provider with one agent.</summary>
-    public string? Agent { get; set; }
-
-    string Scoped(string path) => string.IsNullOrEmpty(Agent) ? path : $"{path}?agent={Uri.EscapeDataString(Agent)}";
-
-    async Task<ApiResult<T>> Get<T>(string path, CancellationToken ct) => await GetAsync<T>(Scoped(path), await tokens.AccessTokenAsync(ct), ct);
-
-    /// <summary>404 means the payment provider has no connected accounts (the mock of the fake profile): nothing to set up.</summary>
-    public Task<ApiResult<PaymentAccountDto>> PaymentAccountAsync(CancellationToken ct = default) => Get<PaymentAccountDto>("/api/v1/me/payments/account", ct);
-
-    public async Task<ApiResult<PaymentOnboardingDto>> StartPaymentOnboardingAsync(CancellationToken ct = default) =>
-        await WriteAsync<PaymentOnboardingDto>(HttpMethod.Post, Scoped("/api/v1/me/payments/account/onboarding"), await tokens.AccessTokenAsync(ct), null, ct);
-}

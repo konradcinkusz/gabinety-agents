@@ -33,9 +33,6 @@ public class MockPaymentProviderTests
         var refund = await p.RefundAsync(new("mock_abc", 500, "key-1"), default);
         Assert.Equal(refund, await p.RefundAsync(new("mock_abc", 500, "key-1"), default));
         Assert.StartsWith("mockrefund_", refund.ProviderRefundId);
-        var payout = await p.PayoutAsync(new(Guid.Parse("11111111-1111-1111-1111-111111111111"), 500, "PLN", "key-2"), default);
-        Assert.Equal(payout, await p.PayoutAsync(new(Guid.Parse("11111111-1111-1111-1111-111111111111"), 500, "PLN", "key-2"), default));
-        Assert.StartsWith("mockpayout_", payout.ProviderPayoutId);
     }
 
     [Fact]

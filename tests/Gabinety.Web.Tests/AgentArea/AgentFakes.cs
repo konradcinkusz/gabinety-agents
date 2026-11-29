@@ -16,7 +16,6 @@ public sealed class AgentWorld
 
     public AgentPrivateDto? Profile { get; set; }
     public List<Offer> Offers { get; } = [];
-    public string? PaymentState { get; set; } = "none"; // null: the mock provider (404)
     public bool EmailVerified { get; set; } = true;
     public string? PendingGithubLogin { get; set; }
     public bool GithubBioHasCode { get; set; }
@@ -24,8 +23,6 @@ public sealed class AgentWorld
     public bool AccessDown { get; set; }
     public bool AccessesFail { get; set; }
     public List<AccessViewDto> Accesses { get; } = [];
-    public string OnboardingUrl { get; set; } = "https://connect.stripe.com/setup/e/acct_test/abc";
-    public int OnboardingCalls { get; private set; }
 
     public static readonly JsonSerializerOptions Json = ApiClient.Json;
 
@@ -191,20 +188,6 @@ public sealed class AgentWorld
         {
             if (AccessesFail) return Problem(HttpStatusCode.ServiceUnavailable, "dependency_unavailable");
             return FakeBackend.Json(new PageDto<AccessViewDto>(Accesses, null));
-        }
-        if (path == "/api/v1/me/payments/account")
-        {
-            if (Profile is null) return Problem(HttpStatusCode.Forbidden, "forbidden");
-            if (PaymentState is null) return Problem(HttpStatusCode.NotFound, "not_found");
-            if (r.Method == HttpMethod.Get) return FakeBackend.Json(new PaymentAccountDto("Stripe", PaymentState));
-        }
-        if (path == "/api/v1/me/payments/account/onboarding" && r.Method == HttpMethod.Post)
-        {
-            if (PaymentState is null) return Problem(HttpStatusCode.NotFound, "not_found");
-            OnboardingCalls++;
-            if (PaymentState == "ready") return FakeBackend.Json(new PaymentOnboardingDto("Stripe", "ready", null));
-            PaymentState = "pending";
-            return FakeBackend.Json(new PaymentOnboardingDto("Stripe", "pending", OnboardingUrl));
         }
         return new HttpResponseMessage(HttpStatusCode.NotFound);
     }

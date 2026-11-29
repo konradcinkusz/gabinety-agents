@@ -20,7 +20,6 @@ public class LegacyRedirectTests
     [InlineData("/gabinet-programisty", "/panel-agenta")]
     [InlineData("/gabinet-programisty/profil", "/panel-agenta/profil")]
     [InlineData("/gabinet-programisty/oferty", "/panel-agenta/oferty")]
-    [InlineData("/gabinet-programisty/platnosci", "/panel-agenta/platnosci")]
     [InlineData("/Programisci/Audyt-Kodu", "/agenci/Audyt-Kodu")]
     public void Target_maps_a_legacy_path_and_keeps_the_rest(string old, string expected) =>
         Assert.Equal(expected, LegacyRedirects.Target(new PathString(old)));

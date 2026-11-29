@@ -33,16 +33,16 @@ public class LedgerViewTests
     [Fact]
     public void Totals_sum_each_kind_in_grosz_in_ledger_order_and_count_its_rows()
     {
-        var totals = LedgerTotals.Of([Row("PlatformFee", 2700), Row("ClientCharge", 18000), Row("Refund", 10000), Row("ClientCharge", 9000), Row("PractitionerPayout", 6000)]);
+        var totals = LedgerTotals.Of([Row("Refund", 10000), Row("ClientCharge", 18000), Row("ClientCharge", 9000)]);
         Assert.Equal(
-            [new KindTotal("ClientCharge", 27000, 2), new KindTotal("Refund", 10000, 1), new KindTotal("PlatformFee", 2700, 1), new KindTotal("PractitionerPayout", 6000, 1)],
+            [new KindTotal("ClientCharge", 27000, 2), new KindTotal("Refund", 10000, 1)],
             totals);
     }
 
     [Fact]
     public void A_row_of_an_unknown_kind_is_not_summed_because_its_direction_is_unknown()
     {
-        var totals = LedgerTotals.Of([Row("ClientCharge", 100), Row("Mystery", 999)]);
+        var totals = LedgerTotals.Of([Row("ClientCharge", 100), Row("Mystery", 999), Row("PlatformFee", 5)]);
         Assert.Equal([new KindTotal("ClientCharge", 100, 1)], totals);
     }
 

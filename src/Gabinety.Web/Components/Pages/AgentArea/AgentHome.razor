@@ -4,7 +4,6 @@
 @using Gabinety.Web.Components.Pages.Accesses
 @using Gabinety.Web.Components.Pages.Shared
 @inherits AgentPage
-@inject AgentSchedulingClient Scheduling
 @inject AccessClient Accesses
 @inject TimeProvider Clock
 @* Static server rendering: forms are plain posts handled by the host (antiforgery, no JavaScript needed, no circuit). Everything shown is read back from the services after each action: the
@@ -106,15 +105,6 @@ else if (Profile is not null) @* Blazor renders once before an async OnInitializ
         @if (!string.IsNullOrWhiteSpace(Profile!.StatusReason)) {<p>@string.Format(PlAgent.Status.Reason, Profile!.StatusReason)</p>}
         @if (Profile!.Status != "Approved" && ProfileStatus.Help(Profile!.Status) is { } help) {<p class="muted">@help</p>}
     </section>
-
-    @if (NextSteps.ShowPaymentsBanner(_payments))
-    {
-        <div class="callout callout--warning" role="status" data-testid="payments-banner">
-            <h2 class="callout__title">@PlAgent.Dashboard.PaymentsBannerTitle</h2>
-            <p>@PlAgent.Dashboard.PaymentsBannerBody</p>
-            <a class="btn btn--primary" href="@At(AgentPaths.Payments)">@PlAgent.Dashboard.PaymentsBannerLink</a>
-        </div>
-    }
 
     @if (Profile!.Status == "Approved")
     {
@@ -233,7 +223,6 @@ else if (Profile is not null) @* Blazor renders once before an async OnInitializ
 }
 
 @code {
-    PaymentsState _payments = PaymentsState.Unknown;
     IReadOnlyList<ChecklistItem> _checklist = [];
     IReadOnlyList<NextStep> _steps = [];
     NextStep? _next;
@@ -259,7 +248,6 @@ else if (Profile is not null) @* Blazor renders once before an async OnInitializ
 
     protected override async Task OnInitializedAsync()
     {
-        Scheduling.Agent = AgentSlug; // E-04: the payment account is per agent
         if (!await LoadProfileAsync(missingIsState: true))
         {
             if (NeedsAgent) await LoadOverviewAsync();
@@ -290,9 +278,8 @@ else if (Profile is not null) @* Blazor renders once before an async OnInitializ
     async Task LoadRestAsync()
     {
         var offers = Agent.PackagesAsync();
-        var account = Scheduling.PaymentAccountAsync();
         Task<ApiResult<PageDto<AccessViewDto>>>? accesses = Profile!.Status == "Approved" ? Accesses.MyAccessesAsync(AccessClient.AgentRole, null, null) : null;
-        await Task.WhenAll(offers, account, (Task?)accesses ?? Task.CompletedTask);
+        await Task.WhenAll(offers, (Task?)accesses ?? Task.CompletedTask);
         if (accesses is not null) // the region fails soft: the rest of the dashboard is already known
         {
             _recentFailed = !accesses.Result.IsOk;
@@ -304,10 +291,9 @@ else if (Profile is not null) @* Blazor renders once before an async OnInitializ
             }
         }
         _offers = offers.Result.IsOk ? offers.Result.Value! : [];
-        _payments = NextSteps.PaymentsOf(account.Result);
         _checklist = OnboardingChecklist.Build(Profile!, _offers);
         _remaining = OnboardingChecklist.Remaining(_checklist);
-        _steps = NextSteps.Build(Profile!, _offers, _payments);
+        _steps = NextSteps.Build(Profile!, _offers);
         _next = NextSteps.Next(_steps);
     }
 

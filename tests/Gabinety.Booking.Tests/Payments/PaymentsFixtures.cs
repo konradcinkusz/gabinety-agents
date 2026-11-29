@@ -18,7 +18,6 @@ sealed class RecordingProvider(string name = "Mock", string? secret = null) : IP
     public string Name => name;
     public Task<CheckoutResult> CreateCheckoutAsync(CheckoutRequest r, CancellationToken ct) => _inner.CreateCheckoutAsync(r, ct);
     public Task<RefundResult> RefundAsync(RefundRequest r, CancellationToken ct) { lock (Refunds) Refunds.Add(r); return _inner.RefundAsync(r, ct); }
-    public Task<PayoutResult> PayoutAsync(PayoutRequest r, CancellationToken ct) => _inner.PayoutAsync(r, ct);
     public WebhookEvent? VerifyWebhook(ReadOnlySpan<byte> rawBody, string? sig) => _inner.VerifyWebhook(rawBody, sig);
 }
 

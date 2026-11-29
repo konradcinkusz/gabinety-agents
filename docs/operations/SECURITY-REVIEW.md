@@ -80,7 +80,7 @@ Policies are defined in each service's `Program.cs:11-14`: `Authenticated` (sign
 |---|---|---|
 | `GET/PUT /api/v1/me/availability` | Authenticated | practitioner id resolved from Directory by the token's `sub` (`AvailabilityFeature.cs:52-65`); no id from the client |
 | `POST /api/v1/bookings` | Authenticated | `client = sub`; `Idempotency-Key` required, record keyed `(client, key)` (`CreateBookingFeature.cs:47-58`); `own_offering` by user id (line 68) |
-| `GET /api/v1/bookings/{id}` | Authenticated | client, practitioner or admin, else 404 (`BookingViewFeature.cs:36`); meeting URL only for a party of a `Confirmed` booking; fee/payout only practitioner and admin (`ToView`, lines 50-69) |
+| `GET /api/v1/bookings/{id}` | Authenticated | client, practitioner or admin, else 404 (`BookingViewFeature.cs:36`); meeting URL only for a party of a `Confirmed` booking; no fee or payout in the view since E-03 |
 | `GET /api/v1/me/bookings` | Authenticated | `ClientUserId == sub` or `PractitionerUserId == sub`; the cursor is bound to role and status and cannot leave the caller's rows (`MyBookingsFeature.cs`) |
 | `POST /api/v1/bookings/{id}/cancel` | Authenticated | client or practitioner of it, else 404 (`CancelFeature.cs:110`) |
 | `POST /api/v1/bookings/{id}/dispute` | Authenticated | client only, 404 before the body is read (`DisputeFeature.cs:46-47`) |

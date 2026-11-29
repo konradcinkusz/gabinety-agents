@@ -1,7 +1,6 @@
 using System.Buffers.Text;
 using System.Text;
 using Gabinety.Booking.Features.Payments;
-using Gabinety.Booking.Features.Payouts;
 using Gabinety.Booking.Persistence;
 using Gabinety.Contracts.Booking;
 using Gabinety.Contracts.Common;
@@ -15,7 +14,7 @@ namespace Gabinety.Booking.Features.Analytics;
 /// administrator's list of suspicious pairs. It answers, per (client, practitioner) pair, how many PAID bookings the pair has; Reputation joins that with its reviews.
 /// A booking counts when it is PAID AND KEPT: it has a payment with status <c>Succeeded</c> or <c>PartiallyRefunded</c>. A booking whose payment was never made
 /// (none, <c>Created</c>, <c>Failed</c>) or was refunded in full costs the farmer nothing and does not count; the booking's own status does not matter.
-/// Privacy: ids, the fee hook's <see cref="PairKey"/> and a count; no brief, no price, no time. Pages in the total order (client id, practitioner id), at most
+/// Privacy: ids, the pair's <see cref="PairKey"/> and a count; no brief, no price, no time. Pages in the total order (client id, practitioner id), at most
 /// <see cref="MaxLimit"/> a page, with an opaque cursor.
 /// </summary>
 public sealed class PairCountsFeature : IServiceFeature

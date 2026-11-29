@@ -141,12 +141,4 @@ public class RankingAndFeeTests
         var (_, score) = RankingModel.Worked(other);
         Assert.Equal(Math.Round(25 * (0.89333333 + 0.92 + 1 + 0.8), 2), score, 2);
     }
-
-    [Theory]
-    [InlineData(null, 1500)] [InlineData("", 1500)] [InlineData("abc", 1500)] [InlineData("-5", 1500)] [InlineData("10001", 1500)] [InlineData("1.5", 1500)] [InlineData("0", 0)] [InlineData(" 1000 ", 1000)] [InlineData("10000", 10000)]
-    public void The_fee_rate_is_an_integer_in_0_to_10000_else_the_default(string? raw, int expected) => Assert.Equal(expected, Fee.BpsFrom(raw));
-
-    [Theory]
-    [InlineData(25000, 1500, 3750)] [InlineData(25000, 1000, 2500)] [InlineData(10001, 1500, 1500)] [InlineData(10003, 1500, 1500)] [InlineData(333, 1500, 50)] [InlineData(0, 1500, 0)]
-    public void The_fee_rounds_half_up_in_integer_grosz(long price, int bps, long expected) => Assert.Equal(expected, Fee.For(price, bps)); // CONTRACTS 9.1
 }

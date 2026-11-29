@@ -21,9 +21,6 @@ public sealed class MockPaymentProvider(string siteBaseUrl, string? webhookSecre
     public Task<RefundResult> RefundAsync(RefundRequest request, CancellationToken ct) =>
         Task.FromResult(new RefundResult($"mockrefund_{request.IdempotencyKey}"));
 
-    public Task<PayoutResult> PayoutAsync(PayoutRequest request, CancellationToken ct) =>
-        Task.FromResult(new PayoutResult($"mockpayout_{request.IdempotencyKey}"));
-
     public WebhookEvent? VerifyWebhook(ReadOnlySpan<byte> rawBody, string? signatureHeader)
     {
         if (!string.IsNullOrEmpty(webhookSecret) && !SignatureMatches(rawBody, signatureHeader)) return null;

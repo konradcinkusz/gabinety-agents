@@ -78,7 +78,7 @@ public sealed record KindTotal(string Kind, long AmountMinor, int Count);
 public static class LedgerTotals
 {
     /// <summary>The kinds in ledger order. A row of any other kind is listed in the table but not summed: its direction is unknown.</summary>
-    public static readonly IReadOnlyList<string> KnownKinds = ["ClientCharge", "Refund", "PlatformFee", "PractitionerPayout", "PayoutReversal"];
+    public static readonly IReadOnlyList<string> KnownKinds = ["ClientCharge", "Refund"];
 
     public static IReadOnlyList<KindTotal> Of(IEnumerable<LedgerRowDto> rows)
     {

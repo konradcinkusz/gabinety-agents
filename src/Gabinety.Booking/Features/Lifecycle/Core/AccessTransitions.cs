@@ -111,12 +111,11 @@ public sealed class AccessTransitions(AccessDbContext db, IEnumerable<IAccessTra
         return result;
     }
 
-    /// <summary>What the three cancellations share (CONTRACTS 8.1): the time, and for a late client cancel the payout date. Other triggers set theirs in their effects.</summary>
+    /// <summary>What the three cancellations share (CONTRACTS 8.1): the time. Other triggers set theirs in their effects.</summary>
     static void StampCancellation(AccessEntity b, AccessStatus to, DateTimeOffset now)
     {
         if (to is not (AccessStatus.CancelledByClient or AccessStatus.LateCancelledByClient or AccessStatus.CancelledByPractitioner)) return;
         b.CancelledAt = now;
-        if (to == AccessStatus.LateCancelledByClient) b.PayoutDueAt = b.StartUtc;
     }
 }
 

@@ -30,20 +30,17 @@ public class AutoCompleteTests : IDisposable
     }
 
     [Fact]
-    public async Task Completion_sets_ended_at_and_payout_due_at_and_the_fee_hook_computes_the_amounts_in_the_same_transaction()
+    public async Task Completion_sets_ended_at_and_writes_no_fee_and_no_payout()
     {
         var id = await Auto.Seed(h, TimeSpan.Zero); // ends exactly now
+        var ledgerBefore = (await Life.Ledger(h, id)).Count;
 
         Assert.Equal(1, await Auto.Job(h).CompleteDueAsync(h.Clock.GetUtcNow(), default));
 
         var b = await Life.Row(h, id);
         Assert.Equal(AccessStatus.Completed, b.Status);
         Assert.Equal(b.EndUtc, b.EndedAt);
-        Assert.Equal(b.EndUtc + TimeSpan.FromHours(72), b.PayoutDueAt); // end + 72 h: the dispute window of a package has closed (owner decision, A-03)
-        Assert.Equal(1500, b.FeeMinor);    // 15 % of 10000, first consultation of the pair
-        Assert.Equal(8500, b.PayoutMinor);
-        var fee = Assert.Single(await Life.Ledger(h, id), l => l.Kind == LedgerKind.PlatformFee);
-        Assert.Equal(1500, fee.AmountMinor);
+        Assert.Equal(ledgerBefore, (await Life.Ledger(h, id)).Count); // the platform is the seller: completing writes no fee and no payout
     }
 
     [Fact]
@@ -69,7 +66,6 @@ public class AutoCompleteTests : IDisposable
         Assert.Equal(AccessStatus.Confirmed, await Hold.StatusOf(h, noUnits));
         var row = await Life.Row(h, used);
         Assert.Equal(h.Clock.GetUtcNow(), row.EndedAt);                       // it ended now, not at the end of its validity
-        Assert.Equal(row.EndUtc + TimeSpan.FromHours(72), row.PayoutDueAt); // end + 72 h of the validity, also when the units ran out earlier
     }
 
     [Fact]
@@ -81,7 +77,6 @@ public class AutoCompleteTests : IDisposable
         Assert.Equal(0, await job.CompleteDueAsync(h.Clock.GetUtcNow(), default));
         Assert.Equal(0, await job.CompleteAsync([disputed], h.Clock.GetUtcNow(), default)); // selected while Confirmed, disputed meanwhile
         Assert.Equal(AccessStatus.Disputed, await Hold.StatusOf(h, disputed));
-        Assert.Null((await Life.Row(h, disputed)).FeeMinor);
     }
 
     [Fact]

@@ -124,7 +124,6 @@ public class NotificationDispatcherTests
     [InlineData(NotificationKind.Cancelled)]
     [InlineData(NotificationKind.DisputeOpened)]
     [InlineData(NotificationKind.DisputeResolved)]
-    [InlineData(NotificationKind.PayoutSent)]
     public async Task Other_kinds_are_still_sent_after_the_access_start(NotificationKind kind)
     {
         using var t = new NotificationHost();

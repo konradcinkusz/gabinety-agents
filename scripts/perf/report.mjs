@@ -46,7 +46,7 @@ if (lh.length) {
 } else rows.push({ id: "lcp", row: "Category page Largest Contentful Paint, mobile profile, lab", tool: "lighthouse", metric: "LCP ms", value: null, target: 2500, verdict: "not measured", note: "Lighthouse did not run (SKIP_LIGHTHOUSE=1 or it failed)" });
 
 rows.push({ id: "brief", row: "`brief` end to end, p95", tool: "-", metric: "p95 s", value: null, target: 20000, verdict: "not measured", note: "needs the Assistant on a real bring-your-own-key model (T-06.05, owner's key); the fake model proves nothing about it" });
-rows.push({ id: "joblag", row: "Job lag (hold expiry, auto-complete, payout), p99", tool: "-", metric: "p99 s over 24 h", value: null, target: 120000, verdict: "not measured", note: "staging not deployed; the row asks for 24 h on staging" });
+rows.push({ id: "joblag", row: "Job lag (hold expiry, auto-complete), p99", tool: "-", metric: "p99 s over 24 h", value: null, target: 120000, verdict: "not measured", note: "staging not deployed; the row asks for 24 h on staging" });
 
 // PR #113
 const pr113 = [];

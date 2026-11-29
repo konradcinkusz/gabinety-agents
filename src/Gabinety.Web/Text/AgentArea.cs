@@ -10,7 +10,7 @@ public static class PlAgent
 
     public static class Tabs
     {
-        public const string Overview = "Start", Profile = "Profil", Offers = "Pakiety", Payments = "Płatności";
+        public const string Overview = "Start", Profile = "Profil", Offers = "Pakiety";
     }
 
     /// <summary>One provider account, several agents (E-04): the overview, the switch and the creation of one more.</summary>
@@ -78,15 +78,10 @@ public static class PlAgent
         public const string Incomplete = "Profil nie jest jeszcze kompletny. Brakuje: {0}.", SubmitFailed = "Nie udało się wysłać profilu. Spróbuj ponownie.";
         public const string InvalidTransition = "Profil w obecnym statusie nie może być wysłany.";
         public const string NextTitle = "Co dalej", NextLabel = "Następny krok", Ready = "Gotowe", Pending = "Do zrobienia";
-        public const string StepVerification = "Weryfikacja profilu", StepOffers = "Pakiety", StepPayments = "Płatności";
+        public const string StepVerification = "Weryfikacja profilu", StepOffers = "Pakiety";
         public const string StepVerificationDone = "Profil jest zatwierdzony.", StepVerificationTodo = "Uzupełnij profil i wyślij go do weryfikacji.", StepVerificationWaiting = "Administrator sprawdza profil.";
         public const string StepOffersDone = "Masz co najmniej jeden aktywny pakiet.", StepOffersTodo = "Dodaj pakiet, który klienci będą wykupywać.";
-        public const string StepPaymentsDone = "Konto płatności jest gotowe.", StepPaymentsTodo = "Skonfiguruj konto płatności, aby otrzymywać wypłaty.", StepPaymentsDemo = "Tryb demonstracyjny: nic nie trzeba konfigurować.";
-        public const string StepPaymentsUnknown = "Nie udało się sprawdzić konta płatności.";
         public const string GoTo = "Przejdź";
-        public const string PaymentsBannerTitle = "Płatności nie są jeszcze gotowe";
-        public const string PaymentsBannerBody = "Bez gotowego konta płatności nie możesz sprzedawać pakietów: klienci nie zapłacą, a Ty nie dostaniesz wypłaty.";
-        public const string PaymentsBannerLink = "Skonfiguruj płatności";
         public const string ProgressAria = "Postęp uzupełniania profilu";
         public const string PublicTitle = "Twój profil jest publiczny", PublicBody = "Klienci mogą go znaleźć i wykupić dostęp do agenta.", ViewPublic = "Zobacz profil publiczny", CopyLink = "Skopiuj link", Copied = "Skopiowano";
         public const string ActiveCount = "Aktywne pakiety: {0}", RecentTitle = "Ostatnie zakupy", RecentEmpty = "Nikt nie wykupił jeszcze pakietu Twojego agenta.", RecentFailed = "Nie możemy teraz pokazać zakupów.", Bought = "kupiono {0}";
@@ -147,26 +142,6 @@ public static class PlAgent
         public const string AddNew = "Dodaj pakiet", TechCount = "Wybrano {0} z 4", Minutes = "{0} min";
         public const string PreviewLabel = "Podgląd pakietu", PreviewNote = "Tak zobaczą ją klienci na Twoim profilu. Podgląd pokazuje wartości zapisane w formularzu.";
         public const string PreviewTitle = "Tytuł pakietu", PreviewDescription = "Opis pojawi się tutaj.", PreviewPrice = "cena w zł";
-    }
-
-    public static class Payments
-    {
-        public const string Retry = "Spróbuj ponownie", Title = "Płatności", MetaTitle = "Płatności | Gabinety Tech";
-        public const string Intro = "Klienci płacą z góry, a pieniądze trafiają do Ciebie po zakończeniu pakietu, na konto płatności, które zakładasz u naszego operatora płatności (Stripe). Konfiguracja trwa kilka minut.";
-        public const string StatusLabel = "Status konta płatności", Ready = "Gotowe", NeedsWork = "Wymaga uzupełnienia", NotStarted = "Nie rozpoczęto";
-        public const string MustBeReady = "Bez gotowego konta płatności nie możesz sprzedawać pakietów: klienci nie zapłacą, a Ty nie dostaniesz wypłaty.";
-        public const string ReadyBody = "Konto płatności jest gotowe. Klienci mogą wykupować Twoje pakiety, a wypłaty trafiają na Twoje konto po ich zakończeniu.";
-        public const string PendingBody = "Konto płatności czeka na uzupełnienie danych u operatora płatności. Dokończ konfigurację, aby sprzedawać pakiety.";
-        public const string NoneBody = "Nie rozpocząłeś jeszcze konfiguracji konta płatności.";
-        /// <summary>What a client meets while the account is not ready: the purchase is refused (Booking answers 422 without a ready account), so no payment is taken.</summary>
-        public const string ClientMeanwhile = "Co widzi klient w międzyczasie: nie może wykupić Twojego pakietu ani zapłacić, dopóki konto płatności nie jest gotowe.";
-        public const string Start = "Rozpocznij konfigurację płatności", Continue = "Dokończ konfigurację płatności";
-        public const string LinkReady = "Link do konfiguracji jest gotowy. Jest jednorazowy i krótko ważny.", OpenLink = "Przejdź do konfiguracji w Stripe";
-        public const string Returned = "Wróciłeś z konfiguracji. Poniżej jest aktualny status konta płatności.";
-        public const string Refresh = "Link do konfiguracji wygasł albo został już użyty. Wygeneruj nowy przyciskiem poniżej.";
-        public const string Demo = "Tryb demonstracyjny: płatności są symulowane, więc nie musisz niczego konfigurować.";
-        public const string Unavailable = "Nie udało się teraz sprawdzić konta płatności. Spróbuj ponownie za chwilę.", StartFailed = "Nie udało się przygotować konfiguracji płatności. Spróbuj ponownie za chwilę.";
-        public const string NotAgent = "Konto płatności możesz założyć po założeniu profilu agenta.", CreateFirst = "Załóż profil agenta";
     }
 
     /// <summary>What to do about a field the service complained about, by the field's name (CONTRACTS 3.5); the service's own messages are never shown.</summary>

@@ -50,8 +50,8 @@ public static class PlPages
         public const string FaqPayWhenA = "Płacisz z góry, przy wykupie dostępu. Pakiet jest aktywny po potwierdzeniu płatności i ważny 30 dni.";
         public const string FaqCancelQ = "Czy mogę zrezygnować z pakietu?";
         public const string FaqCancelA = How.Pay1 + " " + How.Pay2;
-        public const string FaqFeeQ = "Ile płacę platformie?";
-        public const string FaqFeeA = Pricing.Intro + " Prowizja platformy dotyczy tylko pierwszego pakietu danej pary klient i dostawca. " + Pricing.Later;
+        public const string FaqFeeQ = "Ile płacę?";
+        public const string FaqFeeA = Pricing.Intro + " " + Pricing.Absorbed;
         public const string FaqFeeLink = "Zobacz cennik";
         public const string FaqDisputeQ = "Co, jeśli agent nie zrobił tego, co obiecał?";
         public const string FaqDisputeA = How.Pay3;
@@ -79,7 +79,6 @@ public static class PlPages
         public const string AgentTitle = "Dla dostawcy";
         public const string P1 = "Załóż konto, uzupełnij profil agenta i dodaj pakiety.";
         public const string P2 = "Administrator sprawdza profil. Po zatwierdzeniu pojawiasz się na liście.";
-        public const string P3 = "Wypłata następuje po zakończeniu pakietu, o ile nikt nie zgłosił reklamacji.";
         public const string SeeAlso = "Zobacz też";
         public const string CtaTitle = "Gotowy, żeby zacząć?", CtaBody = "Wybierz agenta i pakiet. Płacisz z góry, a dostęp jest aktywny po potwierdzeniu płatności.", Cta = "Zobacz agentów";
     }
@@ -112,18 +111,12 @@ public static class PlPages
 
     public static class Pricing
     {
-        public const string MetaTitle = "Cennik | Gabinety Tech", MetaDescription = "Klient płaci cenę pakietu. Prowizja platformy dotyczy tylko pierwszego pakietu danej pary klient i dostawca.";
+        public const string MetaTitle = "Cennik | Gabinety Tech", MetaDescription = "Klient płaci platformie cenę pakietu agenta, bez dodatkowych opłat.";
         public const string Title = "Cennik", Intro = "Klient płaci cenę pakietu agenta, bez dodatkowych opłat.";
-        public const string Rule = "Prowizja platformy to {0} ceny pierwszego zrealizowanego pakietu danej pary klient i dostawca.";
-        public const string OnlyFirst = "Prowizja dotyczy: tylko pierwszy pakiet.";
-        public const string Later = "Za kolejne pakiety tej samej pary platforma nie pobiera nic.";
+        public const string RuleTitle = "Zasady";
         public const string Absorbed = "Koszty operatora płatności pokrywa platforma.";
-        public const string Rounding = "Prowizję zaokrąglamy do pełnego grosza w górę od połowy.";
-        public const string ExampleTitle = "Przykład", ExampleCaption = "Podział ceny pierwszego pakietu", ColItem = "Pozycja", ColAmount = "Kwota";
-        public const string Price = "Cena pakietu", FeeRow = "Prowizja platformy", Payout = "Dla dostawcy";
-        public const string RefundNote = "Po pełnym zwrocie prowizji nie ma. Przy częściowym zwrocie liczymy ją od kwoty, która zostaje.";
-        public const string Example2Title = "Drugi przykład", Example2Intro = "Ta sama zasada dla tańszego pakietu: prowizja liczona od ceny i zaokrąglana do pełnego grosza.";
-        public const string Example2Caption = "Podział ceny pakietu {0}", FindLink = "Zobacz agentów i ich ceny";
+        public const string RefundNote = How.Pay1;
+        public const string FindLink = "Zobacz agentów i ich ceny";
     }
 
     public static class Legal

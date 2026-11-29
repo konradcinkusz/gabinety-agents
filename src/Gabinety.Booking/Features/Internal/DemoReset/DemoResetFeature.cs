@@ -11,13 +11,12 @@ namespace Gabinety.Booking.Features.Internal.DemoReset;
 /// deployed environment. A booking is in the namespace when its client or its practitioner user id starts with <c>demo-</c> (case-sensitive); its
 /// payments and ledger entries go with it. Idempotency records are keyed by client user, so they go when that user is a demo user. Webhook events carry
 /// no booking or payment reference, so they go by their own id: <c>EventId</c> starting with <c>demo-</c>.
-/// There is no payouts table on main yet.
 /// </summary>
 public sealed class DemoResetFeature : IServiceFeature
 {
     const string Ns = "demo-";
 
-    public void Add(IHostApplicationBuilder builder) { }
+    public void Add(IHostApplicationBuilder builder) => builder.Services.AddSingleton<AgentResolver>();
 
     public void Map(IEndpointRouteBuilder endpoints)
     {

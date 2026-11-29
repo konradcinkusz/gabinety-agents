@@ -82,7 +82,7 @@ public sealed class FutureAccessCanceller(IServiceScopeFactory scopes, TimeProvi
         if (payment is null) return Outcome.Failed;
 
         // the amount is what the policy says for a practitioner cancel (all of the price), not a number of this feature
-        var refund = RefundPolicy.Settle(MoneyEvent.PractitionerCancelled, Money.Pln(access.PriceMinor), rateBps: 0, pairAlreadyCharged: true).Refund.Minor;
+        var refund = RefundPolicy.RefundFor(MoneyEvent.PractitionerCancelled, Money.Pln(access.PriceMinor)).Minor;
         RefundTicket? ticket = null;
         if (refund > 0 && payment.RefundedMinor < payment.AmountMinor) // a refund the provider already holds is not asked for twice
             ticket = await refunds.RequestAsync(id, payment, Math.Min(refund, payment.AmountMinor - payment.RefundedMinor), RefundReason.PractitionerCancelled, ct);

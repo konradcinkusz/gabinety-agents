@@ -2,7 +2,6 @@ using Gabinety.Booking.Features.Accesses.Create;
 using Gabinety.Booking.Features.Lifecycle.Core;
 using Gabinety.Booking.Features.Payments;
 using Gabinety.Contracts.Booking;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using AccessEntity = Gabinety.Booking.Features.Accesses.Entities.Access;
 using AccessStatus = Gabinety.Billing.AccessStatus;
@@ -10,12 +9,12 @@ using AccessTrigger = Gabinety.Billing.AccessTrigger;
 
 namespace Gabinety.Booking.Tests;
 
-/// <summary>Helpers for the fee and payout tests: bookings of any pair seeded in any status, and a transition applied through <see cref="AccessTransitions"/>.</summary>
-static class Fee
+/// <summary>Helpers: accesses of any client and agent seeded in any status with a succeeded payment, and a transition applied through <see cref="AccessTransitions"/>.</summary>
+static class Seeds
 {
     public static string NewClient() => "demo-" + Guid.NewGuid().ToString("N");
 
-    /// <summary>A booking with a succeeded payment (and its charge) for the given pair, starting <paramref name="startIn"/> after the host clock.</summary>
+    /// <summary>An access with a succeeded payment (and its charge) for the given client and agent, starting <paramref name="startIn"/> after the host clock.</summary>
     public static async Task<Guid> Seed(CreateHost h, AccessStatus status, string client, Guid agent, long price, TimeSpan? startIn = null, long refunded = 0, string? resolution = null)
     {
         var id = Guid.NewGuid();
@@ -44,13 +43,4 @@ static class Fee
         var t = scope.ServiceProvider.GetRequiredService<AccessTransitions>();
         return await t.ApplyAsync(new TransitionRequest(id, trigger, h.Clock.GetUtcNow()) { Effects = effects }, default);
     }
-
-    public static async Task<(long? Fee, long? Payout)> Amounts(CreateHost h, Guid id)
-    {
-        var b = await Life.Row(h, id);
-        return (b.FeeMinor, b.PayoutMinor);
-    }
-
-    public static Task<List<LedgerEntry>> FeeRows(CreateHost h, string client, Guid agent) =>
-        h.Query(db => db.LedgerEntries.AsNoTracking().Where(l => l.Kind == LedgerKind.PlatformFee && l.PairKey == client + ":" + agent).ToListAsync());
 }

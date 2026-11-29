@@ -212,7 +212,6 @@ public class AccessFormTests
     [InlineData(422, "offering_inactive", "Ten pakiet nie jest już dostępny.", true)]
     [InlineData(422, "own_offering", "Nie możesz wykupić własnego pakietu.", true)]
     [InlineData(422, "practitioner_not_bookable", "Ten agent nie sprzedaje teraz pakietów.", true)]
-    [InlineData(422, "practitioner_payments_not_ready", "Dostawca tego agenta nie może jeszcze przyjmować płatności, więc nie można wykupić tego pakietu. Spróbuj z innym agentem albo wróć za jakiś czas.", true)]
     [InlineData(429, "rate_limited", "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.", false)]
     [InlineData(503, "dependency_unavailable", "Nie udało się połączyć z usługą. Spróbuj ponownie: nie zostaniesz obciążony dwa razy.", false)]
     [InlineData(400, "validation_failed", "Nie udało się wykupić dostępu. Sprawdź dane i spróbuj ponownie.", false)]

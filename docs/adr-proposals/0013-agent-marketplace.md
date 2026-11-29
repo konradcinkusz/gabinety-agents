@@ -3,7 +3,7 @@
 - Status: **proponowana**, do potwierdzenia przez właściciela. Pierwsze osiem decyzji to propozycje z sekcji 4 planu (`docs/agentic/PLAN.md`); sekcja „Decyzje podjęte w trakcie” opisuje to, co wykonawcy faktycznie zdecydowali w PR #2 do #5; sekcja „Decyzje właściciela” zbiera cztery pytania, na które kod nie odpowiadał: właściciel rozstrzygnął trzy (adres `/v1`, nieudane ostatnie zadanie po auto-zakończeniu, odświeżanie listy zadań; w jego zleceniu to punkty 1, 2 i 3), czwarta (rozłączony strumień czatu) jest otwarta. Reszta dokumentu pozostaje propozycją do potwierdzenia.
 - Data: 2026-11-24.
 - Zadanie: D-03 (5). Opis oparty na kodzie `main` po D-02 i na opisach scalonych PR #2, #3, #4 i #5. Repozytorium specyfikacji (`gabinety-tech-spec`) jest tylko do odczytu dla wykonawcy, więc propozycja leży tutaj; stałe z sekcji 9 kontraktów (np. ważność pakietu) należą do właściciela.
-- Buduje na: ADR-0009 (kod w tym repozytorium, specyfikacja w osobnym), ADR-0010 (frontend Blazor), propozycje 0011 (Stripe Connect) i 0012.
+- Buduje na: ADR-0009 (kod w tym repozytorium, specyfikacja w osobnym), ADR-0010 (frontend Blazor), propozycje 0011 (Stripe Connect, zastąpiona przez 0014) i 0012.
 
 ## Kontekst
 
@@ -19,7 +19,7 @@ Gabinety Tech sprzedawały konsultacje z programistami (termin, spotkanie, opini
 | 4 | Do 5 kluczy na konto, wspólne dla wszystkich agentów | `ApiKeysFeature.MaxActive = 5`; klucz identyfikuje konto, agenta wybiera pole `model`. |
 | 5 | `/v1` w usłudze Booking | tak (`PublicEdge` przepuszcza `/v1`), a strona przekazuje je pod swoim adresem (`AgentApiProxy`); patrz „Decyzje właściciela” 1. |
 | 6 | Jedno konto techniczne na agenta | zdjęte w E-04 (jedno konto, do `Directory:MaxAgentsPerProvider` agentów); patrz „Decyzja E-04” niżej. |
-| 7 | Wypłaty i prowizja bez zmian w profilu `fake`, do usunięcia przed prawdziwymi płatnościami | bez zmian; termin wypłaty zmieniony (niżej). Zakres usunięcia: `docs/operations/PAYMENTS-AGENTS.md`. |
+| 7 | Wypłaty i prowizja do usunięcia przed prawdziwymi płatnościami | **usunięte w E-03** (ADR 0014): sprzedawcą jest platforma. Opisy wypłat, prowizji i `PayoutDueAt` w tym dokumencie są historyczne. Lista: `docs/operations/PAYMENTS-AGENTS.md`. |
 | 8 | Plakietka „Agent AI” wszędzie, gdzie widać nazwę agenta | komponent `AiBadge` na karcie, profilu, w podsumowaniu zakupu, na liście i w szczegółach dostępu; J1 sprawdza kartę i profil. |
 
 ## Decyzje podjęte w trakcie (PR #2 do #5)
@@ -147,5 +147,5 @@ Plan, decyzja 6, zakładał „jedno konto techniczne na agenta” i błąd `pra
 
 - Kod i dokumenty opisują agentów AI; stare nazwy w kodzie to dług opisany w etapie E planu.
 - Decyzje 1 (adres `/v1`), 2 (nieudane ostatnie zadanie) i 4 (odświeżanie listy) rozstrzygnięte; otwarta zostaje decyzja 3 (uczciwość rozliczenia czatu przy rozłączonym strumieniu).
-- Przed prawdziwymi płatnościami trzeba wykonać zmiany z `docs/operations/PAYMENTS-AGENTS.md` (E-03; wymaga nowej decyzji zastępującej propozycję 0011).
+- E-03 wykonane: wypłaty, konta połączone i prowizja usunięte (ADR 0014, `docs/operations/PAYMENTS-AGENTS.md`); opisy wypłat i prowizji wyżej (termin wypłaty, `PackageReopening` z `MoneyReopening`, konto płatności per agent) są historyczne.
 - Połączenie z prawdziwą platformą agentów nie zostało sprawdzone: `HttpAgentUpstream` ma testy, ale nie działał z żadną prawdziwą platformą, a kroki GitHub Copilot BYOK są niezweryfikowane (`docs/operations/COPILOT-BYOK.md`).

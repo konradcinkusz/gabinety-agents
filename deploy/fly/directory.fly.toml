@@ -22,7 +22,7 @@ primary_region = "fra"
   Identity__Audience = "gabinety"
   Backend__Booking = "http://gabinety-booking-staging.internal:8080"   # suspension and erasure ask Booking to cancel the future bookings (ADR-0012)
   # Optional: Directory__MeetingHosts__0 etc. (CONTRACTS 10.3); defaults apply when unset.
-  # Ranking__EffectiveFrom and the fee/ranking constants of CONTRACTS 9 are the owner's: not set here, the code defaults apply (D-17).
+  # Ranking__EffectiveFrom and the ranking constants of CONTRACTS 9 are the owner's: not set here, the code defaults apply (D-17).
 
 # Secrets (NOT here), set once with `fly secrets set --app gabinety-directory-staging`:
 #   ConnectionStrings__directorydb  (postgres at gabinety-postgres-staging.internal:5432, database directorydb, its own role)

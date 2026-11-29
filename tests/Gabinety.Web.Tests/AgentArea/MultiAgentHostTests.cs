@@ -63,7 +63,6 @@ public class MultiAgentHostTests
         {
             var path = r.RequestUri!.AbsolutePath;
             if (path == "/api/v1/me/bookings") return FakeBackend.Json(new PageDto<AccessViewDto>(Accesses, null));
-            if (path == "/api/v1/me/payments/account") return FakeBackend.Json(new PaymentAccountDto("Stripe", "none"));
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }
 
@@ -113,13 +112,12 @@ public class MultiAgentHostTests
         Assert.Equal("Panel dostawcy", page.TextOf("h1"));
         Assert.Contains("demo-beta", page.TextOf("[data-testid=agent-bar]"));
         var tabs = page.All("nav.tabs a").Select(a => a.GetAttribute("href")).ToList();
-        Assert.Equal(["/panel-agenta?agent=demo-beta", "/panel-agenta/profil?agent=demo-beta", "/panel-agenta/oferty?agent=demo-beta", "/panel-agenta/platnosci?agent=demo-beta"], tabs);
+        Assert.Equal(["/panel-agenta?agent=demo-beta", "/panel-agenta/profil?agent=demo-beta", "/panel-agenta/oferty?agent=demo-beta"], tabs);
         Assert.Contains(web.Directory.Requests, r => r.PathAndQuery == "/api/v1/me/practitioner?agent=demo-beta");
-        Assert.Contains(web.Access.Requests, r => r.PathAndQuery == "/api/v1/me/payments/account?agent=demo-beta");
     }
 
     [Fact]
-    public async Task The_profile_offers_and_payments_pages_work_on_the_chosen_agent_and_ask_the_services_for_it()
+    public async Task The_profile_and_offers_pages_work_on_the_chosen_agent_and_ask_the_services_for_it()
     {
         var (web, browser, world) = await Host(null, "demo-alfa", "demo-beta");
         await using var _w = web;
@@ -129,16 +127,14 @@ public class MultiAgentHostTests
         Assert.Equal(HttpStatusCode.OK, profile.Status);
         Assert.Equal("Nagłówek agenta Beta", profile.One("#headline")!.GetAttribute("value"));
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/panel-agenta/oferty?agent=demo-beta")).Status);
-        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/panel-agenta/platnosci?agent=demo-beta")).Status);
 
         Assert.Contains(web.Directory.Requests, r => r.PathAndQuery == "/api/v1/me/practitioner?agent=demo-beta");
         Assert.Contains(web.Directory.Requests, r => r.PathAndQuery == "/api/v1/me/practitioner/offerings?agent=demo-beta");
-        Assert.Contains(web.Access.Requests, r => r.PathAndQuery == "/api/v1/me/payments/account?agent=demo-beta");
         Assert.DoesNotContain(web.Directory.Requests, r => r.PathAndQuery.StartsWith("/api/v1/me/practitioner") && !r.PathAndQuery.Contains("agent=") && r.Method == HttpMethod.Put);
     }
 
     [Theory]
-    [InlineData("/panel-agenta/profil")] [InlineData("/panel-agenta/oferty")] [InlineData("/panel-agenta/platnosci")]
+    [InlineData("/panel-agenta/profil")] [InlineData("/panel-agenta/oferty")]
     public async Task A_page_of_one_agent_opened_without_the_agent_sends_a_provider_with_two_to_the_overview(string path)
     {
         var (web, browser, _) = await Host(null, "demo-alfa", "demo-beta");
@@ -222,15 +218,5 @@ public class MultiAgentHostTests
         var page = await web.NewBrowser().GetAsync("/panel-agenta/nowy");
         Assert.Equal(HttpStatusCode.Found, page.Status);
         Assert.StartsWith("/logowanie?redirect=", page.Location);
-    }
-
-    [Fact]
-    public async Task The_payment_return_address_keeps_the_agent_it_was_made_for()
-    {
-        var (web, browser, _) = await Host(null, "demo-alfa", "demo-beta");
-        await using var _w = web;
-        var page = await browser.GetAsync("/practitioner/payments?agent=demo-beta&return=1");
-        Assert.Equal(HttpStatusCode.Found, page.Status);
-        Assert.Equal("/panel-agenta/platnosci?agent=demo-beta&return=1", page.Location);
     }
 }

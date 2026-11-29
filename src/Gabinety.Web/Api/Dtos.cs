@@ -71,7 +71,7 @@ public sealed record PaymentViewDto(string Status, MoneyDto Refunded);
 /// <c>BookingView</c> (CONTRACTS 4.4) as the detail, the checkout and the confirmation read it.
 /// </summary>
 public sealed record AccessDetailDto(Guid Id, string Status, string? StatusReason, DateTimeOffset StartUtc, DateTimeOffset EndUtc, int DurationMinutes, [property: JsonPropertyName("offeringTitle")] string PackageTitle, MoneyDto Price,
-    [property: JsonPropertyName("practitioner")] AgentRefDto Agent, ClientRefDto? Client, BriefDto? Brief, string? MeetingUrl, DateTimeOffset? HoldExpiresAt, PaymentViewDto Payment, MoneyDto? Fee, MoneyDto? Payout,
+    [property: JsonPropertyName("practitioner")] AgentRefDto Agent, ClientRefDto? Client, BriefDto? Brief, string? MeetingUrl, DateTimeOffset? HoldExpiresAt, PaymentViewDto Payment,
     bool CanCancel, bool CanDispute, bool CanReportNoShow, bool CanReview, CancelOutcomeDto? CancelOutcome = null, string Kind = "Tasks", long UnitsTotal = 0, long UnitsUsed = 0);
 
 /// <summary><c>cancelOutcome</c> (CONTRACTS 4.4, 9.2): what cancelling would do for the viewer right now, computed by the service on its clock. Present only when <c>canCancel</c>. <c>Outcome</c> is <c>full_refund</c>, <c>partial</c> or <c>no_refund</c>; <c>Refund</c> is what the client gets back.</summary>
@@ -130,8 +130,3 @@ public sealed record GithubLinkBody(string GithubLogin);
 
 public sealed record GithubChallengeDto(string Code);
 
-/// <summary><c>GET /api/v1/me/payments/account</c>: <c>State</c> is <c>none | pending | ready</c>. A provider with no connected accounts (the mock) answers 404.</summary>
-public sealed record PaymentAccountDto(string Provider, string State);
-
-/// <summary><c>POST /api/v1/me/payments/account/onboarding</c>: <c>OnboardingUrl</c> is single use and short lived; it is never stored or logged.</summary>
-public sealed record PaymentOnboardingDto(string Provider, string State, string? OnboardingUrl);

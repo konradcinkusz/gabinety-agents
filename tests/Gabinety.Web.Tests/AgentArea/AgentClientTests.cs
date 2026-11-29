@@ -91,21 +91,6 @@ public class AgentClientTests
     }
 
     [Fact]
-    public async Task The_scheduling_client_reads_the_payments_account_with_the_users_bearer()
-    {
-        var (web, scope, world) = Scoped();
-        await using var _w = web;
-        using var _s = scope;
-        var client = scope.ServiceProvider.GetRequiredService<AgentSchedulingClient>();
-        world.PaymentState = "pending";
-        Assert.Equal("pending", (await client.PaymentAccountAsync()).Value!.State);
-        Assert.Equal("https://connect.stripe.com/setup/e/acct_test/abc", (await client.StartPaymentOnboardingAsync()).Value!.OnboardingUrl);
-        world.PaymentState = null;
-        Assert.Equal(404, (await client.PaymentAccountAsync()).Failure!.Status);
-        Assert.All(web.Access.Requests, r => Assert.StartsWith("Bearer ", r.Authorization));
-    }
-
-    [Fact]
     public async Task A_backend_that_is_down_is_a_failure_with_no_answer_not_an_exception()
     {
         var (web, scope, world) = Scoped();

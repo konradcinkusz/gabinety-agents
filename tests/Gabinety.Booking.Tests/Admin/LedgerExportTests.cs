@@ -19,8 +19,8 @@ public class LedgerExportTests
     static DateTimeOffset At(DateOnly d, int h = 0, int m = 0, int s = 0) => new(d.Year, d.Month, d.Day, h, m, s, TimeSpan.Zero);
     static string D(DateOnly d) => d.ToString("yyyy-MM-dd");
 
-    static LedgerEntry Entry(Guid access, LedgerKind kind, long amount, DateTimeOffset at, string? pair = null, Guid? id = null) =>
-        new() { Id = id ?? Guid.NewGuid(), AccessId = access, Kind = kind, AmountMinor = amount, PairKey = pair, CreatedAt = at };
+    static LedgerEntry Entry(Guid access, LedgerKind kind, long amount, DateTimeOffset at, Guid? id = null) =>
+        new() { Id = id ?? Guid.NewGuid(), AccessId = access, Kind = kind, AmountMinor = amount, CreatedAt = at };
 
     static Task<HttpResponseMessage> Get(CreateHost h, string query, string role = "Admin") =>
         h.ClientFor("demo-admin-1", role).GetAsync("/api/v1/admin/ledger.csv" + query);
@@ -33,24 +33,20 @@ public class LedgerExportTests
     }
 
     [Fact]
-    public async Task Header_and_rows_match_the_contract_for_every_kind_in_order()
+    public async Task Header_and_rows_match_the_contract_for_both_kinds_in_order()
     {
         await using var h = new CreateHost();
         var day = OwnDay();
         var b1 = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
         var b2 = Guid.Parse("00000000-0000-0000-0000-0000000000a2");
         await h.Seed(db => db.LedgerEntries.AddRange(
-            Entry(b2, LedgerKind.PayoutReversal, 1500, At(day, 18, 0, 0)),
+            Entry(b2, LedgerKind.Refund, 1500, At(day, 18, 0, 0)),
             Entry(b1, LedgerKind.ClientCharge, 10000, At(day, 9, 30, 0)),
-            Entry(b1, LedgerKind.Refund, 2500, At(day, 10, 0, 0)),
-            Entry(b1, LedgerKind.PlatformFee, 1000, At(day, 11, 0, 0), pair: "demo-client-x:demo-prac-x"),
-            Entry(b2, LedgerKind.PractitionerPayout, 7500, At(day, 12, 0, 5))));
+            Entry(b1, LedgerKind.Refund, 2500, At(day, 10, 0, 0))));
         var expected = Header +
             "00000000-0000-0000-0000-0000000000a1,ClientCharge,10000,PLN,2200-01-01T09:30:00Z\r\n".Replace("2200-01-01", D(day)) +
             "00000000-0000-0000-0000-0000000000a1,Refund,2500,PLN,2200-01-01T10:00:00Z\r\n".Replace("2200-01-01", D(day)) +
-            "00000000-0000-0000-0000-0000000000a1,PlatformFee,1000,PLN,2200-01-01T11:00:00Z\r\n".Replace("2200-01-01", D(day)) +
-            "00000000-0000-0000-0000-0000000000a2,PractitionerPayout,7500,PLN,2200-01-01T12:00:05Z\r\n".Replace("2200-01-01", D(day)) +
-            "00000000-0000-0000-0000-0000000000a2,PayoutReversal,1500,PLN,2200-01-01T18:00:00Z\r\n".Replace("2200-01-01", D(day));
+            "00000000-0000-0000-0000-0000000000a2,Refund,1500,PLN,2200-01-01T18:00:00Z\r\n".Replace("2200-01-01", D(day));
         Assert.Equal(expected, await Csv(h, day, day));
     }
 
@@ -107,21 +103,17 @@ public class LedgerExportTests
     }
 
     [Fact]
-    public async Task No_user_id_pair_key_or_entry_id_is_in_the_output()
+    public async Task No_entry_id_is_in_the_output()
     {
         await using var h = new CreateHost();
         var day = OwnDay();
         var entryId = Guid.NewGuid();
         var b = Guid.NewGuid();
-        const string pair = "demo-client-secret-77:demo-practitioner-secret-88";
-        await h.Seed(db => db.LedgerEntries.Add(Entry(b, LedgerKind.PlatformFee, 900, At(day, 8), pair, entryId)));
+        await h.Seed(db => db.LedgerEntries.Add(Entry(b, LedgerKind.ClientCharge, 900, At(day, 8), entryId)));
         var csv = await Csv(h, day, day);
         Assert.Contains(b.ToString(), csv);
         Assert.DoesNotContain(entryId.ToString(), csv);
-        Assert.DoesNotContain("demo-client-secret-77", csv);
-        Assert.DoesNotContain("demo-practitioner-secret-88", csv);
-        Assert.DoesNotContain(pair, csv);
-        Assert.Equal(Header + $"{b},PlatformFee,900,PLN,{D(day)}T08:00:00Z\r\n", csv);
+        Assert.Equal(Header + $"{b},ClientCharge,900,PLN,{D(day)}T08:00:00Z\r\n", csv);
     }
 
     [Fact]
@@ -226,11 +218,10 @@ public class LedgerExportTests
         var day = OwnDay();
         var b = Guid.NewGuid();
         var entryId = Guid.NewGuid();
-        await h.Seed(db => db.LedgerEntries.Add(Entry(b, LedgerKind.PlatformFee, 777, At(day, 8), "demo-pair-key-zz:demo-pract-zz", entryId)));
+        await h.Seed(db => db.LedgerEntries.Add(Entry(b, LedgerKind.ClientCharge, 777, At(day, 8), entryId)));
         await Csv(h, day, day);
         var logs = string.Join("\n", h.Logs.Lines);
         Assert.DoesNotContain(b.ToString(), logs);
         Assert.DoesNotContain(entryId.ToString(), logs);
-        Assert.DoesNotContain("demo-pair-key-zz", logs);
     }
 }

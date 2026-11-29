@@ -10,7 +10,7 @@ const PROFILE = "/agent/demo-celina-przykladowska";
 const ROUTES: Record<string, string[]> = {
   visitor: ["/", "/agenci", "/agenci/audyt-kodu", PROFILE, "/jak-to-dziala", "/zasady-rankingu", "/cennik", "/regulamin", "/polityka-prywatnosci", "/logowanie", "/rejestracja", "/rejestracja/sprawdz-skrzynke"],
   "demo-client": ["/konto", "/moje/dostepy"],
-  "demo-practitioner-3": ["/panel-agenta", "/panel-agenta/profil", "/panel-agenta/oferty", "/panel-agenta/dostepnosc", "/panel-agenta/platnosci", "/moje/dostepy?role=practitioner"],
+  "demo-practitioner-3": ["/panel-agenta", "/panel-agenta/profil", "/panel-agenta/oferty", "/panel-agenta/dostepnosc", "/moje/dostepy?role=practitioner"],
   "demo-admin": ["/admin/weryfikacja", "/admin/spory", "/admin/ksiega", "/admin/opinie", "/admin/podejrzane"],
 };
 

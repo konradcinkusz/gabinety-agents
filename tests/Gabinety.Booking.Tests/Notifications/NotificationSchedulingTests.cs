@@ -10,7 +10,7 @@ namespace Gabinety.Booking.Tests;
 /// <summary>T-04.09b: the notification rows every transition writes in its own transaction (CONTRACTS 8.1).</summary>
 public class NotificationSchedulingTests
 {
-    const string Client = "demo-client-sched", Agent = "demo-practitioner-user"; // the practitioner user id Fee.Seed gives its bookings
+    const string Client = "demo-client-sched", Agent = "demo-practitioner-user"; // the practitioner user id Seeds.Seed gives its bookings
 
     static Task<List<Notification>> Rows(CreateHost h, Guid id) =>
         h.Query(db => db.Notifications.AsNoTracking().Where(n => n.AccessId == id).ToListAsync());
@@ -19,12 +19,12 @@ public class NotificationSchedulingTests
 
     /// <summary>A booking in <paramref name="status"/> starting in <paramref name="startIn"/> (one hour long) with its succeeded payment.</summary>
     static Task<Guid> Seed(CreateHost h, TimeSpan startIn, AccessStatus status = AccessStatus.PendingPayment) =>
-        Fee.Seed(h, status, Client, Guid.NewGuid(), 10000, startIn);
+        Seeds.Seed(h, status, Client, Guid.NewGuid(), 10000, startIn);
 
     static async Task<Guid> ConfirmedWithRows(CreateHost h, TimeSpan startIn)
     {
         var id = await Seed(h, startIn);
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
         return id;
     }
 
@@ -38,7 +38,7 @@ public class NotificationSchedulingTests
         var id = await Seed(h, TimeSpan.FromDays(3));
         var b = await Life.Row(h, id);
 
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
 
         var rows = await Rows(h, id);
         Assert.Equal(3, rows.Count); // A-03: no reminders, a package starts at the purchase
@@ -56,7 +56,7 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await Seed(h, TimeSpan.FromDays(3));
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.HoldExpired)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.HoldExpired)).Applied);
         Assert.Empty(await Rows(h, id));
     }
 
@@ -66,7 +66,7 @@ public class NotificationSchedulingTests
         using var h = new CreateHost();
         var id = await ConfirmedWithRows(h, TimeSpan.FromDays(3));
         await h.Seed(db => db.Accesses.Single(b => b.Id == id).Status = AccessStatus.PendingPayment); // a repair or replay that confirms the booking again
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded)).Applied);
         Assert.Equal(3, (await Rows(h, id)).Count);
     }
 
@@ -78,7 +78,7 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await Seed(h, TimeSpan.FromHours(startInHours));
-        await Fee.Apply(h, id, AccessTrigger.PaymentSucceeded);
+        await Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded);
         var kinds = await Kinds(h, id);
         Assert.DoesNotContain(NotificationKind.Reminder24h, kinds);
         Assert.DoesNotContain(NotificationKind.Reminder1h, kinds);
@@ -95,7 +95,7 @@ public class NotificationSchedulingTests
         var id = await ConfirmedWithRows(h, TimeSpan.FromHours(startInHours));
         await MarkSent(h, id, NotificationKind.BookingConfirmed, Client);
 
-        Assert.True((await Fee.Apply(h, id, trigger)).Applied);
+        Assert.True((await Seeds.Apply(h, id, trigger)).Applied);
 
         var rows = await Rows(h, id);
         Assert.Equal(2, rows.Count);
@@ -110,7 +110,7 @@ public class NotificationSchedulingTests
         var id = await ConfirmedWithRows(h, TimeSpan.FromHours(72));
         await MarkSent(h, id, NotificationKind.BookingConfirmed, Client);
 
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.PractitionerCancels)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.PractitionerCancels)).Applied);
 
         var rows = await Rows(h, id);
         Assert.Equal([NotificationKind.BookingConfirmed, NotificationKind.BookingConfirmed, NotificationKind.Cancelled], rows.Select(r => r.Kind).Order());
@@ -123,7 +123,7 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await ConfirmedWithRows(h, TimeSpan.FromHours(72));
-        Assert.True((await Fee.Apply(h, id, AccessTrigger.ClientCancels)).Applied);
+        Assert.True((await Seeds.Apply(h, id, AccessTrigger.ClientCancels)).Applied);
         Assert.DoesNotContain(NotificationKind.Cancelled, await Kinds(h, id));
     }
 
@@ -133,7 +133,7 @@ public class NotificationSchedulingTests
         using var h = new CreateHost();
         var id = await ConfirmedWithRows(h, TimeSpan.FromDays(3));
         await MarkSent(h, id, NotificationKind.ReviewRequest);
-        await Fee.Apply(h, id, AccessTrigger.PractitionerCancels);
+        await Seeds.Apply(h, id, AccessTrigger.PractitionerCancels);
         Assert.Contains(NotificationKind.ReviewRequest, await Kinds(h, id));
     }
 
@@ -142,7 +142,7 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await ConfirmedWithRows(h, TimeSpan.FromDays(3));
-        await Fee.Apply(h, id, AccessTrigger.ClientNoShowReported);
+        await Seeds.Apply(h, id, AccessTrigger.ClientNoShowReported);
         Assert.DoesNotContain(NotificationKind.ReviewRequest, await Kinds(h, id));
     }
 
@@ -151,8 +151,8 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await ConfirmedWithRows(h, TimeSpan.FromDays(3));
-        await Fee.Apply(h, id, AccessTrigger.ClientDisputes);
-        await Fee.Apply(h, id, AccessTrigger.AdminResolves, c => c.Access.DisputeResolution = "release");
+        await Seeds.Apply(h, id, AccessTrigger.ClientDisputes);
+        await Seeds.Apply(h, id, AccessTrigger.AdminResolves, c => c.Access.DisputeResolution = "release");
         Assert.Equal(3, (await Rows(h, id)).Count);
     }
 
@@ -163,7 +163,7 @@ public class NotificationSchedulingTests
         var configure = h.Configure;
         h.Configure = s => { configure?.Invoke(s); s.AddScoped<IAccessTransitionHook, ThrowingHook>(); };
         var id = await Seed(h, TimeSpan.FromDays(3));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Fee.Apply(h, id, AccessTrigger.PaymentSucceeded));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded));
         Assert.Empty(await Rows(h, id));
         Assert.Equal(AccessStatus.PendingPayment, (await Life.Row(h, id)).Status);
     }
@@ -173,7 +173,7 @@ public class NotificationSchedulingTests
     {
         using var nh = new NotificationHost();
         var id = await Seed(nh.Host, TimeSpan.FromDays(3));
-        await Fee.Apply(nh.Host, id, AccessTrigger.PaymentSucceeded);
+        await Seeds.Apply(nh.Host, id, AccessTrigger.PaymentSucceeded);
 
         Assert.Equal(2, await nh.Run()); // the two confirmations are due now, nothing else
         Assert.All(nh.Sender.Sent, m => Assert.Equal(NotificationKind.BookingConfirmed, m.Kind));
@@ -190,7 +190,7 @@ public class NotificationSchedulingTests
     {
         using var h = new CreateHost();
         var id = await Seed(h, TimeSpan.FromDays(3));
-        await Fee.Apply(h, id, AccessTrigger.PaymentSucceeded);
+        await Seeds.Apply(h, id, AccessTrigger.PaymentSucceeded);
         var text = string.Join('\n', Adm.LogLines(h));
         Assert.DoesNotContain("demo-brief", text);
         Assert.DoesNotContain(Client, text);

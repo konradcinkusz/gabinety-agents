@@ -15,7 +15,7 @@ public static class AccessesText
     public static class Detail
     {
         public const string Units = "Pakiet", ValidUntil = "Ważny do", Usage = "Wykorzystanie", Status = "Status", Price = "Cena", Payment = "Płatność";
-        public const string Refunded = "Zwrócono: {0}", Fee = "Prowizja", Payout = "Wypłata dla dostawcy";
+        public const string Refunded = "Zwrócono: {0}";
         public const string Brief = "Zastosowanie (klient)", BriefOwn = "Twoje zastosowanie";
         public const string ActiveLine = "Dostęp aktywny do {0}.", CompletedLine = "Pakiet zakończony.", RefundLine = "Zwrot za ten dostęp: {0}.", NoRefundLine = "Rezygnacja bez zwrotu.", Rebook = "Wykup ponownie";
     }
@@ -35,21 +35,21 @@ public static class AccessesText
         public const string Title = "Czy na pewno zrezygnować z pakietu?";
         /// <summary>The rule of docs/agentic/PLAN.md 2.5, said when the access does not carry its own outcome (F-11): the page never computes the outcome itself.</summary>
         public const string ClientRule = "Do pierwszego użycia rezygnacja oznacza pełny zwrot ceny.";
-        public const string AgentRule = "Jako dostawca wycofujesz dostęp zawsze z pełnym zwrotem: klient dostanie z powrotem 100% ceny, a Ty nie otrzymasz wypłaty za ten pakiet.";
+        public const string AgentRule = "Jako dostawca wycofujesz dostęp zawsze z pełnym zwrotem: klient dostanie z powrotem 100% ceny.";
         public const string OutcomeFull = "Otrzymasz zwrot {0}.", OutcomeNone = "Nie otrzymasz zwrotu.";
         public const string OutcomePartial = "Otrzymasz zwrot {0} z {1}.";
-        public const string AgentOutcome = "Klient dostanie zwrot {0}, a Ty nie otrzymasz wypłaty za ten pakiet.";
+        public const string AgentOutcome = "Klient dostanie zwrot {0}.";
         public const string ReasonLabel = "Powód (opcjonalnie)", ReasonHint = "Najwyżej 500 znaków.", Confirm = "Tak, zrezygnuj", Keep = "Nie rezygnuj", Done = "Zrezygnowano z pakietu.";
         public const string ReasonTooLong = "Powód może mieć najwyżej 500 znaków.";
     }
 
     public static class Dispute
     {
-        public const string Title = "Zgłoszenie reklamacji", Intro = "Wypłata dla dostawcy zostanie wstrzymana do rozstrzygnięcia przez administratora.", KindLabel = "Rodzaj reklamacji";
+        public const string Title = "Zgłoszenie reklamacji", Intro = "Reklamację rozstrzyga administrator.", KindLabel = "Rodzaj reklamacji";
         public const string NotAsDescribed = "Agent działał inaczej, niż opisano", Other = "Inny powód";
         public const string TextLabel = "Opis reklamacji", TextHint = "Od 10 do 1000 znaków. Opisz, co się stało; administrator zobaczy ten opis.";
         public const string TooShort = "Opis musi mieć co najmniej 10 znaków.", TooLong = "Opis może mieć najwyżej 1000 znaków.", KindInvalid = "Wybierz rodzaj reklamacji.";
-        public const string Submit = "Wyślij zgłoszenie", Close = "Zamknij", Done = "Reklamacja została zgłoszona. Wypłata dla dostawcy jest wstrzymana do rozstrzygnięcia.";
+        public const string Submit = "Wyślij zgłoszenie", Close = "Zamknij", Done = "Reklamacja została zgłoszona. Rozstrzygnie ją administrator.";
         public const string Counter = "{0} / 1000";
     }
 

@@ -1,6 +1,6 @@
 # ADR-0011 (proposal): the payment provider is Stripe Connect, with separate charges and transfers
 
-- Status: **proposed**, decided by the supervisor on the owner's instruction ("deliver the whole product autonomously"); revisable by the owner at any time. The spec repository
+- Status: **superseded by [ADR proposal 0014](0014-platform-is-the-merchant.md)** (E-03: the platform is the seller, no Connect, no payouts, no fee). Kept for history. Originally: **proposed**, decided by the supervisor on the owner's instruction ("deliver the whole product autonomously"); revisable by the owner at any time. The spec repository
   (`gabinety-tech-spec`) is read-only for the implementing session, so this proposal lives here; DECISIONS D-26 (provider), D-23..D-25 (fee, refunds, payout rules) and ADR-0005
   need a line pointing at it when the supervisor accepts it.
 - Date: 2026-11-22

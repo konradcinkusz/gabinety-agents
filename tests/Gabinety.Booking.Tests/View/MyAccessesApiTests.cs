@@ -21,7 +21,7 @@ public class MyAccessesApiTests
     }
 
     static async Task<Guid> Seed(CreateHost h, Who w, TimeSpan startIn, AccessStatus status = AccessStatus.Confirmed, Guid? id = null,
-        string? clientOverride = null, string? agentOverride = null, long? fee = null, long? payout = null)
+        string? clientOverride = null, string? agentOverride = null)
     {
         id ??= Guid.NewGuid();
         var start = h.Clock.GetUtcNow() + startIn;
@@ -33,7 +33,7 @@ public class MyAccessesApiTests
                 PackageId = h.Package, PackageTitle = "demo-offering", DurationMinutes = 60, PriceMinor = 10000, StartUtc = start, EndUtc = start + H,
                 Status = status, BriefText = "demo-brief: private words of the client", IdempotencyKey = Guid.NewGuid(), CreatedAt = h.Clock.GetUtcNow(),
                 MeetingUrlSnapshot = status == AccessStatus.Confirmed ? "https://meet.demo.invalid/secret-room" : null,
-                HoldExpiresAt = status == AccessStatus.PendingPayment ? h.Clock.GetUtcNow() + H : null, FeeMinor = fee, PayoutMinor = payout,
+                HoldExpiresAt = status == AccessStatus.PendingPayment ? h.Clock.GetUtcNow() + H : null,
             });
             db.Payments.Add(new Payment
             {
@@ -192,8 +192,8 @@ public class MyAccessesApiTests
     {
         await using var h = Host();
         var w = Who.New();
-        var pending = await Seed(h, w, TimeSpan.FromDays(1), AccessStatus.PendingPayment, fee: 1500, payout: 8500);
-        var confirmed = await Seed(h, w, TimeSpan.FromDays(2), fee: 1500, payout: 8500);
+        var pending = await Seed(h, w, TimeSpan.FromDays(1), AccessStatus.PendingPayment);
+        var confirmed = await Seed(h, w, TimeSpan.FromDays(2));
 
         var (_, client) = await List(h, w.Client, "?role=client");
         var raw = client.GetRawText();
@@ -211,8 +211,8 @@ public class MyAccessesApiTests
         Assert.True(Absent(byId[pending], "meetingUrl"));
         Assert.Equal(JsonValueKind.Object, byId[confirmed].GetProperty("brief").ValueKind);
         Assert.Equal("https://meet.demo.invalid/secret-room", byId[confirmed].GetProperty("meetingUrl").GetString());
-        Assert.Equal(1500, byId[confirmed].GetProperty("fee").GetProperty("amountMinor").GetInt64());
-        Assert.Equal(8500, byId[confirmed].GetProperty("payout").GetProperty("amountMinor").GetInt64());
+        Assert.True(Absent(byId[confirmed], "fee")); // E-03: no fee and no payout for anyone
+        Assert.True(Absent(byId[confirmed], "payout"));
 
         // a client listing as the practitioner role of someone else gets nothing of it
         Assert.DoesNotContain("demo-brief", (await List(h, w.Client, "?role=practitioner")).Item2.GetRawText());
@@ -223,7 +223,7 @@ public class MyAccessesApiTests
     {
         await using var h = Host();
         var w = Who.New();
-        var id = await Seed(h, w, TimeSpan.FromMinutes(20), fee: 1500, payout: 8500); // starts in 20 min
+        var id = await Seed(h, w, TimeSpan.FromMinutes(20)); // starts in 20 min
         h.Clock.Advance(TimeSpan.FromMinutes(40));                                    // 20 min after the start
 
         foreach (var (user, role) in new[] { (w.Client, "client"), (w.Agent, "practitioner") })

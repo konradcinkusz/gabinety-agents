@@ -12,7 +12,7 @@ public static class PlAdmin
         public const string Lead = "Wybierz sekcję. Wszystkie zmiany zapisują się w historii i wymagają potwierdzenia tam, gdzie nie da się ich cofnąć.";
         public const string Verification = "Weryfikacja agentów", Disputes = "Reklamacje", Ledger = "Księga", Reviews = "Opinie", Suspicious = "Podejrzane pary";
         public const string VerificationLead = "Zgłoszone profile czekają na decyzję: zatwierdź albo odrzuć z powodem.";
-        public const string DisputesLead = "Zgłoszenia klientów po skorzystaniu z agenta: wypłata, zwrot częściowy albo pełny zwrot.";
+        public const string DisputesLead = "Zgłoszenia klientów po skorzystaniu z agenta: zamknięcie bez zwrotu, zwrot częściowy albo pełny zwrot.";
         public const string LedgerLead = "Wpisy księgi płatności w wybranym okresie i eksport do CSV.";
         public const string ReviewsLead = "Opinie wstrzymane przez asystenta i opublikowane, które trzeba sprawdzić.";
         public const string SuspiciousLead = "Pary klient–agent, które wyglądają na wzajemne podbijanie ocen.";
@@ -96,8 +96,8 @@ public static class PlAdmin
         public const string Offer = "Pakiet", Client = "Klient", Agent = "Agent", Price = "Cena pakietu", Usage = "Wykorzystanie pakietu", MaxRefund = "Najwyższy możliwy zwrot", Payment = "Płatność", Access = "Dostęp";
         public const string Opened = "Otwarto", ResolvedAt = "Rozstrzygnięto", Text = "Treść zgłoszenia", Outcome = "Rozstrzygnięcie", Note = "Notatka moderatora", AccessUnreadable = "Szczegóły dostępu są chwilowo niedostępne.";
         public const string ResolveOpen = "Rozstrzygnij", Legend = "Rozstrzygnięcie reklamacji";
-        public const string Release = "Wypłać dostawcy", RefundFull = "Zwróć klientowi całość", RefundPartial = "Zwróć klientowi część";
-        public const string ReleaseHint = "Klient nie dostaje zwrotu, dostawca dostaje wypłatę.", RefundFullHint = "Klient dostaje całą cenę, dostawca nic.", RefundPartialHint = "Klient dostaje podaną kwotę, dostawca resztę.";
+        public const string Release = "Zamknij bez zwrotu", RefundFull = "Zwróć klientowi całość", RefundPartial = "Zwróć klientowi część";
+        public const string ReleaseHint = "Klient nie dostaje zwrotu, reklamacja zostaje zamknięta.", RefundFullHint = "Klient dostaje całą cenę.", RefundPartialHint = "Klient dostaje podaną kwotę.";
         public const string Amount = "Kwota zwrotu w zł", AmountHint = "Na przykład 12,50. Najwyżej dwa miejsca po przecinku.", AmountHintMax = "Na przykład 12,50. Od 0,01 zł do {0}.";
         public const string NoteLabel = "Notatka (10 do 500 znaków)", NoteHint = "Notatkę zobaczą tylko administratorzy.";
         public const string Review = "Przejdź do potwierdzenia", Confirm = "Potwierdź rozstrzygnięcie", Back = "Wróć", Cancel = "Anuluj";
@@ -117,7 +117,7 @@ public static class PlAdmin
 
         public static readonly IReadOnlyDictionary<string, string> Resolutions = new Dictionary<string, string>
         {
-            ["release"] = "Wypłata dla dostawcy", ["refund_full"] = "Pełny zwrot dla klienta", ["refund_partial"] = "Częściowy zwrot dla klienta",
+            ["release"] = "Zamknięta bez zwrotu", ["refund_full"] = "Pełny zwrot dla klienta", ["refund_partial"] = "Częściowy zwrot dla klienta",
         };
 
         public static readonly IReadOnlyDictionary<string, string> PaymentStates = new Dictionary<string, string>
@@ -126,12 +126,12 @@ public static class PlAdmin
         };
 
         // What the money does, in words (CONTRACTS 9.2). {0} price, {1} refund, {2} kept. Copied from the Next.js page.
-        public const string ConfirmRelease = "Klient nie dostanie zwrotu. Dostawca otrzyma {0} pomniejszone o prowizję platformy (zasada pierwszego pakietu).";
-        public const string ConfirmRefundFull = "Klient dostanie zwrot całości ({0}). Dostawca nie otrzyma nic, prowizji nie naliczamy.";
-        public const string ConfirmPartial = "Klient dostanie zwrot {0}. Dostawca otrzyma resztę ({1}) pomniejszoną o prowizję liczoną od tej reszty.";
-        public const string ConfirmReleaseNoPrice = "Klient nie dostanie zwrotu. Dostawca otrzyma całą cenę pakietu pomniejszoną o prowizję platformy (zasada pierwszego pakietu).";
-        public const string ConfirmRefundFullNoPrice = "Klient dostanie zwrot całej ceny pakietu. Dostawca nie otrzyma nic, prowizji nie naliczamy.";
-        public const string ConfirmPartialNoPrice = "Klient dostanie zwrot {0}. Dostawca otrzyma resztę ceny pakietu pomniejszoną o prowizję liczoną od tej reszty.";
+        public const string ConfirmRelease = "Klient nie dostanie zwrotu ({0} zostaje opłacone). Reklamacja zostanie zamknięta.";
+        public const string ConfirmRefundFull = "Klient dostanie zwrot całości ({0}).";
+        public const string ConfirmPartial = "Klient dostanie zwrot {0}. Reszta ({1}) zostaje opłacona.";
+        public const string ConfirmReleaseNoPrice = "Klient nie dostanie zwrotu, cena pakietu zostaje opłacona. Reklamacja zostanie zamknięta.";
+        public const string ConfirmRefundFullNoPrice = "Klient dostanie zwrot całej ceny pakietu.";
+        public const string ConfirmPartialNoPrice = "Klient dostanie zwrot {0}. Reszta ceny pakietu zostaje opłacona.";
     }
 
     // ---- review moderation (copied from web/src/components/admin/reviews/strings.ts)
@@ -170,7 +170,7 @@ public static class PlAdmin
         public const string Unavailable = "Księga jest chwilowo niedostępna. Spróbuj ponownie za chwilę.";
         public const string TableLabel = "Wpisy księgi", Empty = "Brak wpisów w tym okresie.", Showing = "Pierwsze {0} wpisów okresu. Pełną listę zawiera plik CSV.", ShowingAll = "Wpisów w okresie: {0}.";
         public const string ColAccess = "Dostęp", ColKind = "Rodzaj", ColAmount = "Kwota", ColDate = "Data";
-        public const string KindClientCharge = "Płatność klienta", KindRefund = "Zwrot dla klienta", KindPlatformFee = "Prowizja platformy", KindAgentPayout = "Wypłata dla dostawcy", KindPayoutReversal = "Cofnięcie wypłaty";
+        public const string KindClientCharge = "Płatność klienta", KindRefund = "Zwrot dla klienta";
         public const string KindUnknown = "Inny wpis";
         /// <summary>The body of the download route's refusals, never the backend's text (CONTRACTS 10.1 codes).</summary>
         public const string DownloadFailed = "Pobieranie nie powiodło się.";

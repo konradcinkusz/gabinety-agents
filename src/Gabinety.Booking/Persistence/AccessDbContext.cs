@@ -2,7 +2,6 @@ using Gabinety.Booking.Features.AgentApi;
 using Gabinety.Booking.Features.ApiKeys;
 using Gabinety.Booking.Features.Accesses.Create;
 using Gabinety.Booking.Features.Payments;
-using Gabinety.Booking.Features.Payouts;
 using Gabinety.Booking.Notifications;
 using Microsoft.EntityFrameworkCore;
 using AccessEntity = Gabinety.Booking.Features.Accesses.Entities.Access;
@@ -17,8 +16,6 @@ public sealed class AccessDbContext(DbContextOptions<AccessDbContext> options) :
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
-    public DbSet<Payout> Payouts => Set<Payout>();
-    public DbSet<PaymentAccount> PaymentAccounts => Set<PaymentAccount>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
     public DbSet<UsageRecord> UsageRecords => Set<UsageRecord>();
